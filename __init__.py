@@ -14,15 +14,15 @@ import folder_paths
 
 
 # =============================================================================
-# 2層構造「掛け算ガチャ」データ定義（v4：完全汎用・大規模掛け算ガチャ版）
-# - 層1: 全体テーマ（8種）
+# 2層構造「掛け算ガチャ」データ定義（v5：超多彩・16世界観 × 32背景 × 48シチュエーション）
+# - 層1: 全体テーマ・世界観（16種）
 # - 層2: 5軸独立掛け算ガチャ
-#   ① キャラの動き（強度別プール：静14種 / 中14種 / 強14種 = 計42種、重複なし抽選）
-#   ② 舞台・背景（20種の開放的屋外ロケーション、重複なし抽選）
-#   ③ 構図・ショットサイズ（12種の独立ガチャ軸、重複なし抽選で顔アップ偏りを防止）
+#   ① 視覚的に別物のアクション（静16 / 中16 / 強16 = 計48種、走り系は12シーン中最大2回制限）
+#   ② 多彩な屋外ロケーション（32種、重複なし抽選）
+#   ③ 構図・ショットサイズ（12種の独立ガチャ軸、重複なし抽選）
 #   ④ 自然な光・雰囲気演出（10種）
-#   ⑤ カメラワーク（強度別 静6 / 中6 / 強6 = 計18種）
-# - 性別・衣装・髪型バイアス 0件（完全中立）
+#   ⑤ カメラワーク（強度別 静6 / 中6 / 強6 / 静止専用6）
+# - 性別・衣装・髪型バイアス 0件 / 否定文章 0件（完全肯定表現）
 # =============================================================================
 
 GLOBAL_THEMES = {
@@ -34,81 +34,149 @@ GLOBAL_THEMES = {
         ),
     },
     "golden_hour_sunset": {
-        "label": "夕暮れの逆光 (Golden Hour Sunset)",
+        "label": "夕暮れの茜空と逆光 (Golden Hour Sunset)",
         "prompt": (
-            "golden hour sunset sky, warm amber and orange sunlight, long natural shadows, "
+            "golden hour sunset sky, warm amber and crimson sunlight, long natural shadows, "
             "emotional nostalgic 2D anime cel shading, soft warm rim light"
         ),
     },
     "rainy_night_neon": {
-        "label": "雨上がりの夜の街 (After-Rain Neon Night)",
+        "label": "雨上がりのネオン夜景 (After-Rain Neon Night)",
         "prompt": (
-            "after the rain at night, clear reflections on wet asphalt, warm city streetlights, "
+            "after the rain at night, vivid reflections on wet pavement, warm glowing city streetlights, "
             "cool indigo and magenta 2D anime night cel shading, crisp night air"
         ),
     },
     "spring_cherry_blossom": {
         "label": "春の桜吹雪 (Spring Cherry Blossom)",
         "prompt": (
-            "gentle spring afternoon sky, a few soft pink cherry blossom petals drifting slowly in the air, "
+            "gentle spring afternoon sky, soft pink cherry blossom petals drifting slowly in the air, "
             "natural soft sunlight, warm pastel 2D anime cel shading"
         ),
     },
     "crisp_early_morning": {
-        "label": "澄んだ早朝 (Crisp Early Morning)",
+        "label": "澄んだ早朝と朝霧 (Crisp Early Morning)",
         "prompt": (
-            "crisp early morning pale blue sky, light distant morning haze, fresh soft morning sunlight, "
+            "crisp early morning pale blue sky, light distant morning mist, fresh golden-white morning sunlight, "
             "clean transparent 2D anime cel shading"
         ),
     },
     "starry_twilight": {
-        "label": "星降る黄昏 (Starry Magic Hour)",
+        "label": "星降るマジックアワー (Starry Magic Hour)",
         "prompt": (
-            "magic hour twilight sky transitioning from soft violet to deep blue, subtle first evening stars, "
+            "magic hour twilight sky transitioning from soft violet to deep indigo, twinkling evening stars, "
             "calm clear evening atmosphere, rich 2D anime cel shading"
         ),
     },
     "autumn_crimson_leaves": {
-        "label": "秋の紅葉と茜空 (Autumn Crimson Sky)",
+        "label": "秋の紅葉と茜空 (Autumn Crimson Maple)",
         "prompt": (
-            "clear autumn afternoon sky, warm crimson and amber maple foliage, crisp autumn sunlight, "
+            "clear autumn afternoon sky, warm crimson and amber maple foliage drifting gently, crisp autumn sunlight, "
             "rich nostalgic 2D anime cel shading, warm seasonal contrast"
         ),
     },
     "winter_soft_snow": {
         "label": "淡雪舞う冬の晴天 (Crisp Winter Snow)",
         "prompt": (
-            "clear pale winter sky, sparse delicate snowflakes drifting gently in crisp cold air, "
+            "clear pale winter sky, delicate snowflakes drifting gently in crisp cold air, "
             "bright winter sunlight, clean transparent cool-toned 2D anime cel shading"
+        ),
+    },
+    "summer_fireworks_night": {
+        "label": "夏祭りの夜と打ち上げ花火 (Summer Fireworks Night)",
+        "prompt": (
+            "warm summer festival night sky, colorful blooming fireworks in the distant sky, warm glowing festival lanterns, "
+            "vivid celebratory 2D anime night cel shading"
+        ),
+    },
+    "european_old_town": {
+        "label": "ヨーロッパ風石畳の旧市街 (European Cobblestone Town)",
+        "prompt": (
+            "sunny European-inspired old town atmosphere, warm terracotta roofs and stone clocktowers, "
+            "crisp Mediterranean blue sky, rich painterly 2D anime cel shading"
+        ),
+    },
+    "sky_citadel_clouds": {
+        "label": "雲海の上の天空遺跡 (Sky Citadel above Clouds)",
+        "prompt": (
+            "vast sunlit sea of fluffy white clouds below a breathtaking azure sky, ancient weathered white stone arches, "
+            "grand fantasy 2D anime cel shading, epic bright horizon"
+        ),
+    },
+    "futuristic_neon_city": {
+        "label": "近未来サイバー都市 (Futuristic Neon Metropolis)",
+        "prompt": (
+            "sleek futuristic anime metropolis at dusk, glowing cyan and magenta architectural lights, sleek elevated skyways, "
+            "crisp high-contrast sci-fi 2D anime cel shading"
+        ),
+    },
+    "endless_sunflower_field": {
+        "label": "満開のひまわり畑と真夏の光 (Endless Sunflower Field)",
+        "prompt": (
+            "radiant midsummer sky above endless golden blooming sunflowers, bright warm sunshine, "
+            "vibrant saturated summer 2D anime cel shading"
+        ),
+    },
+    "aurora_starry_snow": {
+        "label": "オーロラ揺らめく星空の雪原 (Aurora Starry Snowfield)",
+        "prompt": (
+            "deep Arctic night sky illuminated by shimmering emerald and violet aurora curtains and countless stars, "
+            "pristine snow reflecting soft starlight, dreamy 2D anime cel shading"
+        ),
+    },
+    "mirror_water_horizon": {
+        "label": "鏡面の水面と夕焼け空 (Mirror-Water Horizon)",
+        "prompt": (
+            "vast shallow crystal mirror-like water perfectly reflecting a dramatic pastel sunset sky and clouds, "
+            "ethereal serene 2D anime cel shading, expansive horizon"
+        ),
+    },
+    "firefly_forest_twilight": {
+        "label": "ホタル舞う夕暮れの森 (Firefly Forest Twilight)",
+        "prompt": (
+            "peaceful emerald twilight forest, gentle warm golden fireflies floating softly among lush foliage, "
+            "soft atmospheric depth, enchanting 2D anime cel shading"
         ),
     },
 }
 
-# 20種の開放的単一屋外ロケーション（12シーン重複なしシャッフル抽選）
+# 32種の多彩な屋外ロケーション（現代・自然・旅・ファンタジー・遊園地など幅広く収録）
 STAGE_BACKGROUNDS = [
     "an open-air rooftop with chain-link fencing overlooking a sprawling modern city",
     "an open-air outdoor train station platform with distant tracks and overhead power lines",
     "a straight coastal hillside road overlooking the sparkling ocean below",
     "a wide grassy riverbank promenade beside a calm river and a distant steel truss bridge",
-    "an open outdoor pedestrian overpass bridge above a sunlit city avenue",
     "a breezy green hilltop meadow overlooking a distant town skyline",
-    "a wide tree-lined suburban street with utility poles and sunlit storefronts",
     "a quiet outdoor lakeside wooden pier overlooking open water and distant hills",
-    "a sunlit open-air park plaza with paved walkways and green trees",
+    "a sunlit open-air park plaza with paved walkways, fountains, and green trees",
     "a wide outdoor stone shrine stairway framed by green foliage and red torii gates",
-    "an expansive seaside concrete promenade beside gentle ocean waves",
-    "an open scenic hillside observation terrace overlooking the wide town below",
-    "a sunlit outdoor railway crossing road with distant hills and clear sky",
-    "a wide stone-paved harbor walkway lined with mooring bollards and open sea",
-    "a long open-air outdoor stone staircase descending toward a coastal town",
     "a broad sunlit flower-field hillside overlooking a peaceful valley",
-    "a wide arched bridge walkway spanning across a shimmering urban river",
-    "a quiet riverside park path with wooden benches and lush trees",
-    "an elevated hilltop overlook with a wooden bench facing the distant skyline",
-    "a wide sunlit promenade alongside a canal with reflections on the water",
+    "a sunlit open plaza with a towering Ferris wheel rising in the background",
+    "a scenic coastal cape with a tall white lighthouse overlooking the wide ocean",
+    "a grand cobblestone European plaza with a historic stone clock tower and fountain",
+    "a wide windswept grassy ridge with giant white wind turbines turning slowly in the distance",
+    "a hilltop astronomical observatory plaza with a white dome under the open sky",
+    "a charming lantern-lined outdoor market street with warm colorful banners",
+    "a wide white sandy beach along gentle sparkling ocean waves",
+    "a scenic canyon overlook plaza with a majestic waterfall cascading in the distance",
+    "a sweeping golden rapeseed flower field stretching toward distant mountains",
+    "a grand stone archway plaza surrounded by lush ivy-covered classical columns",
+    "a bright courtyard in front of a grand glass botanical conservatory dome",
+    "a picturesque brick-paved avenue lined with antique streetlamps and cafe awnings",
+    "an enchanting outdoor amusement park promenade with a glowing carousel in the background",
+    "a wide sunlit harbor boardwalk with anchored white sailboats swaying gently",
+    "a tranquil botanical garden stone path lined with blooming hydrangeas and arches",
+    "an expansive lakeside beach with small wooden rowboats resting near the shore",
+    "a high mountain summit shrine courtyard overlooking a vast panorama of peaks and clouds",
+    "a sunlit university campus courtyard with brick buildings and tall leafy trees",
+    "a wide open railway crossing road with distant green hills and clear horizon",
+    "a broad sunlit promenade alongside a European-style canal with arched stone bridges",
+    "a peaceful hillside orchard path framed by blooming fruit trees and wooden fences",
+    "a vast open stone amphitheater terrace facing the expansive sky and horizon",
+    "a quiet countryside wooden bus stop beside expansive green rice paddies and mountains",
 ]
 
-# 12種の独立した構図・ショットサイズ軸（重複なしシャッフル抽選で顔アップ偏りを根絶）
+# 12種の独立した構図・ショットサイズ軸（重複なしシャッフル抽選）
 SHOT_COMPOSITIONS = [
     {
         "tag": "extreme_wide",
@@ -128,7 +196,7 @@ SHOT_COMPOSITIONS = [
     {
         "tag": "high_angle_wide",
         "allow_dynamic": True,
-        "text": "elevated high-angle wide shot looking down diagonally over the character's full body and the scenic pathway below",
+        "text": "elevated high-angle wide shot looking down diagonally over the character's full body and the scenic ground below",
     },
     {
         "tag": "over_shoulder_wide",
@@ -143,12 +211,12 @@ SHOT_COMPOSITIONS = [
     {
         "tag": "foreground_parallax",
         "allow_dynamic": True,
-        "text": "foreground-parallax medium-wide shot framed past softly blurred roadside trees or railings passing in the near foreground",
+        "text": "foreground-parallax medium-wide shot framed past softly blurred roadside foliage or flowers in the near foreground",
     },
     {
         "tag": "diagonal_full_body",
         "allow_dynamic": True,
-        "text": "three-quarter full-body shot from a diagonal angle emphasizing spatial depth along the open pathway",
+        "text": "three-quarter full-body shot from a diagonal angle emphasizing spatial depth along the open ground",
     },
     {
         "tag": "off_center_right_wide",
@@ -168,11 +236,11 @@ SHOT_COMPOSITIONS = [
     {
         "tag": "emotional_closeup",
         "allow_dynamic": False,
-        "text": "intimate chest-up close-up focusing on the character's expressive eyes and calm silent expression",
+        "text": "intimate chest-up close-up focusing on the character's expressive eyes and calm serene expression",
     },
 ]
 
-# 10種の自然なアニメ背景光（過剰発光・魔法粒子・効果線なし）
+# 10種の自然なアニメ背景光
 LIGHT_EFFECTS = [
     "natural crisp sunlight with clean anime cel-shaded shadows and subtle rim light along the character's shoulders",
     "soft natural daylight with gentle atmospheric depth and clean specular highlights",
@@ -182,11 +250,10 @@ LIGHT_EFFECTS = [
     "soft natural reflections from sky and water illuminating the scenery evenly",
     "dappled natural tree-leaf shadows gently patterned across the pavement and clothing",
     "clear bright open-sky lighting with crisp horizon depth and vivid architectural detail",
-    "soft directional sunlight glancing across railings and foliage with clean cel-shaded contrast",
-    "calm atmospheric daylight with distant hills softly layered in natural aerial perspective",
+    "soft directional light glancing across architecture and foliage with clean cel-shaded contrast",
+    "calm atmospheric light with distant scenery softly layered in natural aerial perspective",
 ]
 
-# 強度別カメラワーク（各6種）
 CAMERA_QUIET = [
     "slow steady push-in camera movement with clean stable framing",
     "gentle slow vertical tilt up from the scenery and ground to the character",
@@ -214,70 +281,74 @@ CAMERA_DYNAMIC = [
     "fluid wide-angle pullback capturing full-body motion and sweeping sky parallax",
 ]
 
-# 静止・その場系アクション専用カメラ（前進トラッキングによる浮遊・スケート移動を構造的に防止）
 CAMERA_STATIONARY = [
     "slow steady push-in camera movement while the character remains firmly grounded in place",
     "smooth wide sweeping arc camera gliding steadily across the front while the character stands firmly in place",
     "gradual smooth pullback widening the view of the sky and landscape around the grounded character",
-    "gentle slow vertical tilt up from the ground to the character standing steadily in place",
+    "gentle slow vertical tilt up from the ground to the character remaining steadily in place",
     "slow smooth lateral pan revealing the expansive outdoor scenery around the stationary character",
     "steady calm tripod-like framing with subtle breathing drift while the character stays firmly planted",
 ]
 
-# 強度別キャラの動きプール（静14種 / 中14種 / 強14種 = 計42種、すべて完全中立）
-# 各タプル: (action_text, is_moving) — is_moving=False には追従トラッキングカメラを当てない
+# 強度別アクション（計48種：視覚的に明確に異なるシチュエーション中心）
+# 各タプル: (action_text, is_moving, is_running)
 ACTIONS_QUIET = [
-    ("sits peacefully on an outdoor wooden park bench gazing up at the wide open sky with a calm closed-lip smile", False),
-    ("stands comfortably in the middle of the wide open paved walkway, looking out quietly over the expansive scenery", False),
-    ("stands firmly in place and raises one open hand toward the bright sky, admiring the natural light through their fingers in silence", False),
-    ("stands calmly firmly grounded on the open walkway overlooking the distant cityscape with relaxed posture and a serene silent expression", False),
-    ("stands steadily in place and slowly opens their eyes, gazing toward the distant horizon with quiet anticipation", False),
-    ("stands calmly on the broad open plaza with both hands relaxed at their sides while taking in the open vista", False),
-    ("pauses calmly on a wide stone landing with both feet planted, catching their breath with a peaceful closed-mouth smile", False),
-    ("stands steadily in the warm natural sunlight, gently squinting while looking out across the wide landscape", False),
-    ("stands firmly in place and turns their head slowly over one shoulder to glance back with a soft gentle closed-lip smile", False),
-    ("stands comfortably in the center of the flat scenic plaza as the open sky stretches wide behind them", False),
-    ("stands calmly watching drifting clouds slowly cross the vast sky in a quiet contemplative moment", False),
-    ("stands steadily and places one hand gently over their chest in quiet resolve while gazing forward", False),
-    ("stands tall with both feet firmly planted in an iconic calm key-visual stance looking warmly toward the viewer", False),
-    ("comes to a gentle peaceful halt on the flat walkway and gazes serenely across the sunlit horizon", False),
+    ("sits peacefully on a wooden park bench, gently closing a hardcover book on their lap and looking up at the wide sky", False, False),
+    ("crouches gently beside blooming wildflowers, gazing tenderly at a blossom with a warm closed-lip smile", False, False),
+    ("sits relaxed on broad sunlit stone steps with elbows resting lightly on knees, gazing out at the distant horizon", False, False),
+    ("stands firmly in place and holds one open palm up toward the sky to catch drifting petals or light", False, False),
+    ("stands calmly with both hands clasped loosely behind their back, admiring the sweeping panoramic view", False, False),
+    ("crouches near the calm water's edge, watching gentle ripples shimmer across the reflective surface", False, False),
+    ("leans back gently against the trunk of a tall leafy tree in dappled sunlight, eyes opening slowly toward the sky", False, False),
+    ("stands firmly in place and glances warmly back over one shoulder with a bright gentle closed-lip smile", False, False),
+    ("holds a folded paper airplane gently in both hands while gazing thoughtfully out over the open vista", False, False),
+    ("sits calmly on a grassy hillside with knees tucked loosely, watching fluffy clouds drift across the vast sky", False, False),
+    ("stands tall in the center of the open plaza and takes a deep peaceful breath, lifting their chin toward the sky", False, False),
+    ("places one hand gently over their chest in quiet resolve while gazing steadily forward", False, False),
+    ("raises both hands slightly to frame the distant scenery as if taking a mental photograph, smiling softly", False, False),
+    ("stands calmly at the sunlit shoreline watching gentle waves roll onto the sand", False, False),
+    ("holds a clear umbrella rested lightly over one shoulder while standing calmly and gazing up at the sky", False, False),
+    ("stands tall with both feet firmly planted in an iconic serene key-visual stance looking warmly toward the viewer", False, False),
 ]
 
 ACTIONS_MEDIUM = [
-    ("walks lightly from left to right along the scenic pathway with natural footsteps and relaxed everyday rhythm", True),
-    ("descends a wide outdoor stone staircase at a lively easygoing pace with clear steady footsteps", True),
-    ("strolls forward along the broad sunlit walkway with a relaxed stride and a calm gentle smile", True),
-    ("walks steadily forward with natural steps and gives a cheerful small wave while keeping their mouth gently closed", True),
-    ("rises purposefully from a seated pause on a bench and takes a confident first step forward", True),
-    ("strolls across the wide center of the open walkway while glancing happily out over the town below", True),
-    ("steps along the sunlit walkway with a light buoyant almost-skipping stride", True),
-    ("stands firmly in place and pivots smoothly to face the sunlit horizon, eyes brightening with quiet determination", False),
-    ("lightly clenches one fist at their side and takes a decisive walking step forward onto the open path", True),
-    ("climbs up a broad outdoor stairway step by step while looking steadily toward the sky at the top", True),
-    ("walks briskly along the waterside promenade with natural relaxed arm swing and clear footsteps", True),
-    ("pauses briefly on the wide sunlit sidewalk, then steps forward brightly along the open path", True),
-    ("walks energetically up a gentle hillside road overlooking the expansive town", True),
-    ("gestures lightly toward the distant horizon while strolling steadily across the wide open space", True),
+    ("pushes a classic bicycle gently along the scenic sunlit path while gazing happily at the surrounding scenery", True, False),
+    ("launches a white paper airplane smoothly into the open air and watches it glide upward with a bright smile", False, False),
+    ("strolls gracefully through blooming flowers, lightly brushing fingertips across the blossoms as they walk", True, False),
+    ("descends a wide outdoor stone staircase at a lively easygoing pace with clear steady footsteps", True, False),
+    ("walks along the sunlit sandy shoreline, playfully stepping around gentle incoming waves", True, False),
+    ("twirls a clear umbrella lightly while strolling along the broad sunlit walkway with a cheerful smile", True, False),
+    ("extends one hand warmly forward toward the camera in an inviting gesture while stepping gently ahead", True, False),
+    ("rises purposefully from a wooden bench and steps briskly onto the sunlit path ahead", True, False),
+    ("stretches both arms upward in a refreshing morning stretch while walking casually across the open plaza", True, False),
+    ("steps along the sunlit walkway with a light buoyant skipping rhythm and bright cheerful eyes", True, False),
+    ("points playfully toward the distant sky or horizon while strolling along the scenic overlook", True, False),
+    ("walks steadily forward from left to right and gives a cheerful small wave while keeping their mouth gently closed", True, False),
+    ("climbs up a broad outdoor stone stairway step by step, looking up brightly toward the sky at the top", True, False),
+    ("pivots smoothly in a graceful half-turn in the middle of the sunlit plaza, eyes brightening with determination", False, False),
+    ("walks briskly along the stone cobblestone avenue carrying a small shoulder bag with natural everyday charm", True, False),
+    ("releases a handful of bright petals or autumn leaves into the breeze while smiling warmly", False, False),
 ]
 
 ACTIONS_DYNAMIC = [
-    ("pushes off cleanly and breaks into a smooth steady jog from left to right along the open path with natural running strides", True),
-    ("climbs briskly up a wide outdoor staircase with lively athletic balance", True),
-    ("hops lightly off a low stone step and lands smoothly in stride with joyful energy", True),
-    ("leaps gracefully into the air in a joyful full-body jump against the vast open sky and lands cleanly", True),
-    ("turns mid-stride while jogging forward and reaches one hand warmly toward the camera with a bright smile", True),
-    ("stands firmly planted on the flat ground and spreads both arms wide open against the expansive sky in an exhilarating triumphant pose", False),
-    ("executes a fluid cheerful spin in place on the wide open plaza and faces forward confidently", False),
-    ("jogs smoothly downhill along a straight coastal road with natural balanced running form and clear background scenery", True),
-    ("jogs smoothly from left to right along the straight tree-lined path with natural relaxed running strides", True),
-    ("jogs up to the flat scenic plaza and plants both feet firmly in a bold heroic stance", True),
-    ("stands firmly planted in place on the flat walkway and raises one arm high toward the open sky in a dynamic inspiring anime opening gesture", False),
-    ("takes a bold energetic stride forward with bright determined eyes and strong posture", True),
-    ("jogs steadily forward along the straight scenic pathway toward the front-left of the frame with natural motion", True),
-    ("skips and bounds playfully forward along the wide sunlit promenade with lively anime motion", True),
+    ("stands firmly planted in the open plaza and spreads both arms wide open against the expansive sky in an exhilarating triumphant pose", False, False),
+    ("leaps gracefully high into the air in a joyful full-body jump against the vast open sky and lands cleanly", True, False),
+    ("stands firmly grounded and raises one arm high toward the open sky in a bold inspiring anime opening gesture", False, False),
+    ("executes a joyful sweeping full-body spin in place on the wide sunlit plaza and strikes a confident pose", False, False),
+    ("hops playfully over a sparkling shallow puddle on the sunlit plaza and lands smoothly in stride", True, False),
+    ("climbs briskly up a wide outdoor stone staircase with lively athletic energy and turns triumphantly near the top", True, False),
+    ("throws a paper airplane vigorously toward the bright sky with a sweeping dynamic arm motion and joyful smile", False, False),
+    ("bounds playfully forward in an energetic skip-hop across the wide sunlit meadow with arms swinging freely", True, False),
+    ("turns mid-stride and reaches one hand warmly toward the camera with a radiant triumphant expression", True, False),
+    ("steps up onto a wide low stone platform and opens their posture proudly toward the sweeping horizon", True, False),
+    ("waves both hands enthusiastically high above their head against the vast sky with joyous energy", False, False),
+    ("takes a bold heroic wide-legged stance on the sunlit plaza with bright determined eyes facing forward", False, False),
+    ("jogs smoothly from left to right along the straight sunlit path with natural balanced running strides", True, True),
+    ("jogs steadily forward along the wide scenic promenade toward the front-left of the frame with natural motion", True, True),
+    ("jogs briskly along the sunlit sandy beach beside gentle sparkling waves with joyful momentum", True, True),
+    ("jogs energetically across the broad flower-lined hilltop path as birds soar across the open sky", True, True),
 ]
 
-# 60秒アニメOPの音楽展開に応じた12シーンの強度設計（具体的な中身はすべて5軸掛け算ガチャで抽選）
 SCENE_INTENSITIES = [
     ("Intro 1 (00-05s)", "quiet"),
     ("Intro 2 (05-10s)", "quiet"),
@@ -406,7 +477,6 @@ class AnimeOP_PromptGacha:
             theme_key = theme_mode
         theme = GLOBAL_THEMES[theme_key]
 
-        # 各プールをシャッフルして12シーン重複なし抽選（掛け算ガチャ）
         backgrounds = list(STAGE_BACKGROUNDS)
         rng.shuffle(backgrounds)
 
@@ -418,10 +488,8 @@ class AnimeOP_PromptGacha:
         rng.shuffle(dynamic_pool)
         pool_map = {"quiet": quiet_pool, "medium": medium_pool, "dynamic": dynamic_pool}
 
-        # 構図・ショットサイズ12種をランダムシャッフル（動的シーンには全身/ワイド系が当たるよう整合）
         shots = list(SHOT_COMPOSITIONS)
         rng.shuffle(shots)
-        # もし dynamic シーンに allow_dynamic=False の構図が当たった場合、非dynamicシーンとスワップ
         for idx, (_, intensity) in enumerate(SCENE_INTENSITIES):
             if intensity == "dynamic" and not shots[idx]["allow_dynamic"]:
                 for j, (_, other_int) in enumerate(SCENE_INTENSITIES):
@@ -431,8 +499,24 @@ class AnimeOP_PromptGacha:
 
         scenes = []
         summary_lines = [f"Seed: {seed}", f"Global Theme: {theme['label']}", ""]
+        running_count = 0
+        max_running = 2
+
         for idx, (part_name, intensity) in enumerate(SCENE_INTENSITIES):
-            action, is_moving = pool_map[intensity].pop()
+            pool = pool_map[intensity]
+            picked = None
+            while pool:
+                cand = pool.pop()
+                if cand[2] and running_count >= max_running:
+                    continue
+                picked = cand
+                break
+            if picked is None:
+                picked = ACTIONS_DYNAMIC[0]
+            action, is_moving, is_running = picked
+            if is_running:
+                running_count += 1
+
             bg = backgrounds[idx]
             shot = shots[idx]
             fx = rng.choice(LIGHT_EFFECTS)
@@ -448,7 +532,7 @@ class AnimeOP_PromptGacha:
                 prompt_format=prompt_format,
             )
             scenes.append(prompt)
-            move_tag = "move" if is_moving else "stay"
+            move_tag = "run" if is_running else ("move" if is_moving else "stay")
             summary_lines.append(
                 f"Scene {idx + 1:02d} [{part_name} | {shot['tag']} | {move_tag}]: {action} | BG: {bg}"
             )
@@ -473,13 +557,6 @@ def _get_memory_stats_str():
 
 
 class AnimeOP_PurgeMemory:
-    """
-    Step 2: 強制メモリ解放＆実行順制御ノード。
-    YuE2のAUDIO出力を受け取った後でのみモデルアンロード＆GCを実行し、
-    AUDIOとキャラクター参照IMAGEを動画生成側へパススルーすることで
-    「YuE2完了 → メモリ解放 → MiniMax H3読み込み」の実行順序を保証する。
-    """
-
     CATEGORY = "AnimeOP"
     FUNCTION = "purge"
     RETURN_TYPES = ("AUDIO", "IMAGE", "STRING")
@@ -531,11 +608,6 @@ def _find_ffmpeg():
 
 
 class AnimeOP_SaveSceneClip:
-    """
-    1シーン分のIMAGEバッチを即座に一時MP4へ書き出してメモリ解放するノード。
-    prev_clip_path を接続することで12シーンの厳密な逐次実行を保証する。
-    """
-
     CATEGORY = "AnimeOP"
     FUNCTION = "save_clip"
     RETURN_TYPES = ("STRING", "IMAGE")
@@ -634,10 +706,6 @@ class AnimeOP_SaveSceneClip:
 
 
 class AnimeOP_JoinSceneClips:
-    """
-    複数シーンの一時MP4を連結し、AUDIOと合成して最終MP4をComfyUI/outputへ保存するノード。
-    """
-
     CATEGORY = "AnimeOP"
     FUNCTION = "join_and_save"
     OUTPUT_NODE = True
@@ -793,7 +861,6 @@ class AnimeOP_JoinSceneClips:
             f"[AnimeOP_JoinSceneClips] Final MP4 saved ({len(clips)} clips, synced={use_sync}, dur={target_total_sec:.2f}s) -> {out_mp4}",
             flush=True,
         )
-        video_obj = None
         try:
             from comfy_api.latest._input_impl import VideoFromFile
             video_obj = VideoFromFile(str(out_mp4))
@@ -816,11 +883,6 @@ class AnimeOP_JoinSceneClips:
 
 
 class AnimeOP_LoadAudioPath:
-    """
-    指定パスのWAV/FLAC/MP3ファイルをComfyUI AUDIO型として読み込むノード。
-    動画生成のブラッシュアップ時に、生成済み60秒楽曲を再利用するために使用する。
-    """
-
     CATEGORY = "AnimeOP"
     FUNCTION = "load_audio"
     RETURN_TYPES = ("AUDIO",)
@@ -849,11 +911,6 @@ class AnimeOP_LoadAudioPath:
 
 
 class AnimeOP_SeedSplit:
-    """
-    1つのベースシード値から12シーン分の独立した決定論的シード値を生成するノード。
-    ユーザー入力のシード値を1箇所変更するだけで全12シーンが一括で切り替わる。
-    """
-
     CATEGORY = "AnimeOP"
     FUNCTION = "split"
     RETURN_TYPES = ("INT",) * 12

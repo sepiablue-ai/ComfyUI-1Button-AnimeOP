@@ -97,6 +97,12 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 ---
 
+## シーン・背景・テーマのカスタマイズ (`gacha_presets.md`)
+
+同じフォルダにある **`gacha_presets.md`** をテキストエディタで開き、`- ` の箇条書きを追加・編集するだけで、**ComfyUIを再起動せずに** 次回の Queue Prompt から即座にガチャ候補へ反映されます（初期収録：16世界観テーマ・32ロケーション・48アクション・10自然光）。
+
+---
+
 ## ライセンス
 
 - 本リポジトリのソースコードおよびワークフローJSONは **MIT License** で提供されます。

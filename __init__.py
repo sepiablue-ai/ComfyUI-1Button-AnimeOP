@@ -365,6 +365,103 @@ SCENE_INTENSITIES = [
 ]
 
 
+def _load_presets_from_markdown():
+    """
+    同ディレクトリの gacha_presets.md を毎回読み込み、ユーザー追加のテーマ・背景・動き・光を即反映する。
+    ファイルが存在しない・項目が空のセクションは内蔵デフォルトへ安全にフォールバックする。
+    """
+    md_path = Path(__file__).resolve().parent / "gacha_presets.md"
+    themes = dict(GLOBAL_THEMES)
+    backgrounds = list(STAGE_BACKGROUNDS)
+    quiet = list(ACTIONS_QUIET)
+    medium = list(ACTIONS_MEDIUM)
+    dynamic = list(ACTIONS_DYNAMIC)
+    lights = list(LIGHT_EFFECTS)
+
+    if not md_path.is_file():
+        return themes, backgrounds, quiet, medium, dynamic, lights
+
+    parsed_themes = {}
+    parsed_bgs = []
+    parsed_quiet = []
+    parsed_medium = []
+    parsed_dynamic = []
+    parsed_lights = []
+
+    section = None
+    for raw in md_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("<!--") or line.startswith(">"):
+            continue
+        if line.startswith("## "):
+            header = line[3:].strip().lower()
+            if "theme" in header:
+                section = "themes"
+            elif "background" in header:
+                section = "backgrounds"
+            elif "quiet" in header:
+                section = "quiet"
+            elif "medium" in header:
+                section = "medium"
+            elif "dynamic" in header:
+                section = "dynamic"
+            elif "light" in header:
+                section = "lights"
+            else:
+                section = None
+            continue
+        if not line.startswith("- "):
+            continue
+        item = line[2:].strip()
+        if not item:
+            continue
+
+        if section == "themes":
+            parts = [x.strip() for x in item.split("|")]
+            if len(parts) >= 3 and parts[0] and parts[2]:
+                parsed_themes[parts[0]] = {"label": parts[1] or parts[0], "prompt": parts[2]}
+        elif section == "backgrounds":
+            parsed_bgs.append(item)
+        elif section in ("quiet", "medium", "dynamic"):
+            parts = [x.strip() for x in item.split("|", 1)]
+            if len(parts) == 2:
+                tag = parts[0].lower()
+                text = parts[1]
+                is_running = (tag == "run")
+                is_moving = (tag in ("move", "run"))
+            else:
+                text = parts[0]
+                is_running = False
+                is_moving = (section != "quiet")
+            if text:
+                entry = (text, is_moving, is_running)
+                if section == "quiet":
+                    parsed_quiet.append(entry)
+                elif section == "medium":
+                    parsed_medium.append(entry)
+                else:
+                    parsed_dynamic.append(entry)
+        elif section == "lights":
+            parsed_lights.append(item)
+
+    if parsed_themes:
+        themes = parsed_themes
+    if len(parsed_bgs) >= 12:
+        backgrounds = parsed_bgs
+    elif parsed_bgs:
+        backgrounds = parsed_bgs + [b for b in backgrounds if b not in parsed_bgs]
+    if parsed_quiet:
+        quiet = parsed_quiet
+    if parsed_medium:
+        medium = parsed_medium
+    if parsed_dynamic:
+        dynamic = parsed_dynamic
+    if parsed_lights:
+        lights = parsed_lights
+
+    return themes, backgrounds, quiet, medium, dynamic, lights
+
+
 def _pick_camera(rng: random.Random, intensity: str, is_moving: bool) -> str:
     if not is_moving:
         return rng.choice(CAMERA_STATIONARY)
@@ -471,18 +568,20 @@ class AnimeOP_PromptGacha:
 
     def generate(self, seed, theme_mode, prompt_format, character_desc):
         rng = random.Random(int(seed))
-        if theme_mode == "random" or theme_mode not in GLOBAL_THEMES:
-            theme_key = rng.choice(list(GLOBAL_THEMES.keys()))
+        themes_dict, bg_list, quiet_list, medium_list, dynamic_list, light_list = _load_presets_from_markdown()
+
+        if theme_mode == "random" or theme_mode not in themes_dict:
+            theme_key = rng.choice(list(themes_dict.keys()))
         else:
             theme_key = theme_mode
-        theme = GLOBAL_THEMES[theme_key]
+        theme = themes_dict[theme_key]
 
-        backgrounds = list(STAGE_BACKGROUNDS)
+        backgrounds = list(bg_list)
         rng.shuffle(backgrounds)
 
-        quiet_pool = list(ACTIONS_QUIET)
-        medium_pool = list(ACTIONS_MEDIUM)
-        dynamic_pool = list(ACTIONS_DYNAMIC)
+        quiet_pool = list(quiet_list)
+        medium_pool = list(medium_list)
+        dynamic_pool = list(dynamic_list)
         rng.shuffle(quiet_pool)
         rng.shuffle(medium_pool)
         rng.shuffle(dynamic_pool)
@@ -512,14 +611,14 @@ class AnimeOP_PromptGacha:
                 picked = cand
                 break
             if picked is None:
-                picked = ACTIONS_DYNAMIC[0]
+                picked = dynamic_list[0]
             action, is_moving, is_running = picked
             if is_running:
                 running_count += 1
 
-            bg = backgrounds[idx]
+            bg = backgrounds[idx % len(backgrounds)]
             shot = shots[idx]
-            fx = rng.choice(LIGHT_EFFECTS)
+            fx = rng.choice(light_list)
             cam = _pick_camera(rng, intensity, is_moving)
             prompt = _format_ref2va_prompt(
                 character_desc=character_desc,

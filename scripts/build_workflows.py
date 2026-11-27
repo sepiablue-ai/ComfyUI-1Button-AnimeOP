@@ -2,10 +2,10 @@ import json
 from pathlib import Path
 
 DEFAULT_STYLE = (
-    "Japanese J-pop, very short TV-size anime opening jingle, youthful clear female vocal, "
-    "bright and energetic, 180 BPM, major key, crisp live drums, melodic electric guitar, "
-    "sparkling piano, immediate brief intro, compact short verse, soaring chorus, "
-    "tight brief outro, immediate natural resolved clean ending."
+    "Japanese J-pop, short TV-size anime opening song, immediate vocal entry from bar 1, "
+    "vocal-first opening, youthful clear female vocal, bright and energetic, 180 BPM, major key, "
+    "crisp live drums, melodic electric guitar, sparkling piano, straight into compact verse, "
+    "soaring chorus, tight clean resolved ending."
 )
 DEFAULT_LYRICS = (
     "[Verse]\n"

@@ -863,11 +863,11 @@ def build_ui_workflow():
             "id": 5,
             "type": SUBGRAPH_ID,
             "pos": [560, 440],
-            "size": [340, 160],
+            "size": [360, 180],
             "flags": {},
             "order": 4,
             "mode": 0,
-            "title": "Anime OP 1-Min Engine (ダブルクリックで中身編集)",
+            "title": "Anime OP 1-Min Engine",
             "inputs": [
                 {"localized_name": "character_image", "name": "character_image", "type": "IMAGE", "link": 1},
                 {"localized_name": "seed", "name": "seed", "type": "INT", "link": 2},
@@ -886,7 +886,7 @@ def build_ui_workflow():
         {
             "id": 6,
             "type": "SaveVideo",
-            "pos": [1060, 100],
+            "pos": [1120, 100],
             "size": [600, 560],
             "flags": {},
             "order": 5,
@@ -907,7 +907,7 @@ def build_ui_workflow():
         {
             "id": 7,
             "type": "PreviewAudio",
-            "pos": [1060, 740],
+            "pos": [1120, 740],
             "size": [600, 180],
             "flags": {},
             "order": 6,
@@ -935,8 +935,8 @@ def build_ui_workflow():
 
     groups = [
         {"title": "1. ユーザー入力（ここを変えて Queue Prompt 1回で完走）", "bounding": [0, 0, 440, 1260], "color": "#3f789e"},
-        {"title": "2. サブシステム（配線と91ノードを格納）", "bounding": [520, 340, 420, 300], "color": "#6a5acd"},
-        {"title": "3. 生成結果（完成動画＆楽曲プレビュー）", "bounding": [1020, 0, 680, 960], "color": "#2a7e43"},
+        {"title": "2. サブシステム（ダブルクリックで中身編集）", "bounding": [520, 340, 480, 340], "color": "#6a5acd"},
+        {"title": "3. 生成結果（完成動画＆楽曲プレビュー）", "bounding": [1080, 0, 680, 960], "color": "#2a7e43"},
     ]
 
     return {

@@ -199,13 +199,13 @@
         440
       ],
       "size": [
-        340,
-        160
+        360,
+        180
       ],
       "flags": {},
       "order": 4,
       "mode": 0,
-      "title": "Anime OP 1-Min Engine (ダブルクリックで中身編集)",
+      "title": "Anime OP 1-Min Engine",
       "inputs": [
         {
           "localized_name": "character_image",
@@ -263,7 +263,7 @@
       "id": 6,
       "type": "SaveVideo",
       "pos": [
-        1060,
+        1120,
         100
       ],
       "size": [
@@ -325,7 +325,7 @@
       "id": 7,
       "type": "PreviewAudio",
       "pos": [
-        1060,
+        1120,
         740
       ],
       "size": [
@@ -415,19 +415,19 @@
       "color": "#3f789e"
     },
     {
-      "title": "2. サブシステム（配線と91ノードを格納）",
+      "title": "2. サブシステム（ダブルクリックで中身編集）",
       "bounding": [
         520,
         340,
-        420,
-        300
+        480,
+        340
       ],
       "color": "#6a5acd"
     },
     {
       "title": "3. 生成結果（完成動画＆楽曲プレビュー）",
       "bounding": [
-        1020,
+        1080,
         0,
         680,
         960

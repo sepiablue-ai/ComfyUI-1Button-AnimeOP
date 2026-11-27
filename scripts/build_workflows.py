@@ -815,7 +815,7 @@ def build_ui_workflow():
                 {"name": "INT", "type": "INT", "links": [2]},
             ],
             "properties": {"Node name for S&R": "PrimitiveInt"},
-            "widgets_values": [DEFAULT_SEED, "fixed"],
+            "widgets_values": [DEFAULT_SEED, "randomize"],
             "color": "#2a363b",
             "bgcolor": "#3f5159",
         },

@@ -1028,9 +1028,146 @@ class AnimeOP_SeedSplit:
         return tuple(rng.randint(1, 0x7FFFFFFF) for _ in range(12))
 
 
+def _expand_abc_bars(bar_line: str) -> list[str]:
+    """'Z4|' や 'Z|a|b|' のような YuE2 ABC 小節行を 1小節ずつのリストへ展開する。"""
+    import re
+    raw_bars = [b.strip() for b in bar_line.strip().split("|") if b.strip()]
+    expanded = []
+    for b in raw_bars:
+        m = re.fullmatch(r"Z(\d*)", b)
+        if m:
+            cnt = int(m.group(1)) if m.group(1) else 1
+            expanded.extend(["Z"] * cnt)
+        else:
+            expanded.append(b)
+    return expanded
+
+
+def _trim_abc_section(section_lines: list[str], max_bars: int) -> list[str]:
+    """
+    % intro や % outro セクションの V: Vocal / V: Ins ブロックから
+    先頭 max_bars 小節だけを残し、両ボイスの小節数を厳密に一致させて返す。
+    max_bars <= 0 の場合は空リスト（セクション自体を削除）を返す。
+    """
+    if max_bars <= 0:
+        return []
+
+    vocal_bars = []
+    ins_bars = []
+    cur_voice = None
+    for line in section_lines[1:]:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("V:"):
+            vname = s[2:].strip()
+            if vname.startswith("Vocal"):
+                cur_voice = "Vocal"
+            elif vname.startswith("Ins"):
+                cur_voice = "Ins"
+            else:
+                cur_voice = None
+            continue
+        if cur_voice == "Vocal":
+            vocal_bars.extend(_expand_abc_bars(s))
+        elif cur_voice == "Ins":
+            ins_bars.extend(_expand_abc_bars(s))
+
+    # 両ボイスの長さを揃え、先頭の完全無音 'Z' 単独小節を飛ばしてから max_bars を切り出す
+    total = min(len(vocal_bars), len(ins_bars))
+    if total == 0:
+        return section_lines
+
+    start = 0
+    while start < total and vocal_bars[start] == "Z" and ins_bars[start] == "Z":
+        start += 1
+    end = min(total, start + max_bars)
+    v_keep = vocal_bars[start:end]
+    i_keep = ins_bars[start:end]
+    if not v_keep:
+        return []
+
+    return [
+        section_lines[0],
+        "V: Vocal",
+        "|".join(v_keep) + "|",
+        "V: Ins",
+        "|".join(i_keep) + "|",
+    ]
+
+
+class AnimeOP_TrimYuE2Score:
+    """
+    YuE2 が自動生成した ABC 楽譜の % intro（長い歌無し前奏）と % outro を
+    指定小節数へ自動トリムするノード。
+    FL_YuE2_Plan(1) -> AnimeOP_TrimYuE2Score -> FL_YuE2_Plan(2) -> FL_YuE2_Render
+    と繋ぐことで、2〜4秒以内の即ボーカル開始と60秒以内の自然完結を構造的に保証する。
+    """
+
+    CATEGORY = "AnimeOP"
+    FUNCTION = "trim"
+    RETURN_TYPES = ("STRING",)
+    RETURN_NAMES = ("trimmed_score_abc",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "score_abc": ("STRING", {"forceInput": True}),
+                "max_intro_bars": ("INT", {"default": 2, "min": 0, "max": 8}),
+                "max_outro_bars": ("INT", {"default": 4, "min": 1, "max": 16}),
+            }
+        }
+
+    def trim(self, score_abc, max_intro_bars=2, max_outro_bars=4):
+        if not score_abc or not score_abc.strip():
+            return (score_abc,)
+
+        lines = score_abc.splitlines()
+        header = []
+        sections = []
+        cur = None
+        for line in lines:
+            if line.strip().startswith("%"):
+                if cur is not None:
+                    sections.append(cur)
+                cur = [line]
+            else:
+                if cur is None:
+                    header.append(line)
+                else:
+                    cur.append(line)
+        if cur is not None:
+            sections.append(cur)
+
+        if not sections:
+            return (score_abc,)
+
+        out_lines = list(header)
+        for sec in sections:
+            tag = sec[0].strip().lower()
+            if tag.startswith("% intro"):
+                trimmed = _trim_abc_section(sec, int(max_intro_bars))
+                out_lines.extend(trimmed)
+            elif tag.startswith("% outro"):
+                trimmed = _trim_abc_section(sec, int(max_outro_bars))
+                out_lines.extend(trimmed)
+            else:
+                out_lines.extend(sec)
+
+        result = "\n".join(out_lines) + "\n"
+        print(
+            f"[AnimeOP_TrimYuE2Score] Trimmed ABC score (max_intro_bars={max_intro_bars}, max_outro_bars={max_outro_bars}): "
+            f"{len(score_abc)} -> {len(result)} chars",
+            flush=True,
+        )
+        return (result,)
+
+
 NODE_CLASS_MAPPINGS = {
     "AnimeOP_PromptGacha": AnimeOP_PromptGacha,
     "AnimeOP_SeedSplit": AnimeOP_SeedSplit,
+    "AnimeOP_TrimYuE2Score": AnimeOP_TrimYuE2Score,
     "AnimeOP_PurgeMemory": AnimeOP_PurgeMemory,
     "AnimeOP_SaveSceneClip": AnimeOP_SaveSceneClip,
     "AnimeOP_JoinSceneClips": AnimeOP_JoinSceneClips,
@@ -1040,6 +1177,7 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "AnimeOP_PromptGacha": "AnimeOP · Prompt Gacha / プロンプトガチャ",
     "AnimeOP_SeedSplit": "AnimeOP · Seed Split / シード分岐",
+    "AnimeOP_TrimYuE2Score": "AnimeOP · Trim YuE2 Intro / イントロ短縮",
     "AnimeOP_PurgeMemory": "AnimeOP · Purge Memory / メモリ解放",
     "AnimeOP_SaveSceneClip": "AnimeOP · Save Scene / シーン保存",
     "AnimeOP_JoinSceneClips": "AnimeOP · Join Video / 動画結合",

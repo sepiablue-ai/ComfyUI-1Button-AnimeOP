@@ -51,6 +51,43 @@
       ]
     }
   },
+  "15": {
+    "class_type": "AnimeOP_TrimYuE2Score",
+    "inputs": {
+      "score_abc": [
+        "11",
+        1
+      ],
+      "max_intro_bars": 2,
+      "max_outro_bars": 4
+    }
+  },
+  "16": {
+    "class_type": "FL_YuE2_Plan",
+    "inputs": {
+      "music_model": [
+        "10",
+        0
+      ],
+      "style": [
+        "4",
+        0
+      ],
+      "lyrics": [
+        "3",
+        0
+      ],
+      "planning": "full",
+      "seed": [
+        "2",
+        0
+      ],
+      "score_abc": [
+        "15",
+        0
+      ]
+    }
+  },
   "12": {
     "class_type": "FL_YuE2_Render",
     "inputs": {
@@ -59,7 +96,7 @@
         0
       ],
       "composition": [
-        "11",
+        "16",
         0
       ],
       "max_duration": 65,

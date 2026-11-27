@@ -53,11 +53,30 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
                 "seed": ["2", 0],
             },
         }
+        p["15"] = {
+            "class_type": "AnimeOP_TrimYuE2Score",
+            "inputs": {
+                "score_abc": ["11", 1],
+                "max_intro_bars": 2,
+                "max_outro_bars": 4,
+            },
+        }
+        p["16"] = {
+            "class_type": "FL_YuE2_Plan",
+            "inputs": {
+                "music_model": ["10", 0],
+                "style": ["4", 0],
+                "lyrics": ["3", 0],
+                "planning": "full",
+                "seed": ["2", 0],
+                "score_abc": ["15", 0],
+            },
+        }
         p["12"] = {
             "class_type": "FL_YuE2_Render",
             "inputs": {
                 "music_model": ["10", 0],
-                "composition": ["11", 0],
+                "composition": ["16", 0],
                 "max_duration": 65,
                 "acoustic_steps": 32,
                 "temperature": 1.0,
@@ -366,7 +385,7 @@ def _build_engine_subgraph():
     )
     add_node(
         11, "FL_YuE2_Plan", [200, 210], [320, 200],
-        title="YuE2 Compose",
+        title="YuE2 Compose (1: Draft)",
         inputs=[
             {"name": "music_model", "type": "YUE2_MODEL", "link": None},
             {"name": "style", "type": "STRING", "widget": {"name": "style"}, "link": None},
@@ -382,7 +401,35 @@ def _build_engine_subgraph():
         widgets=[DEFAULT_STYLE, DEFAULT_LYRICS, "full", DEFAULT_SEED, "fixed", ""],
     )
     add_node(
-        12, "FL_YuE2_Render", [560, 210], [300, 240],
+        15, "AnimeOP_TrimYuE2Score", [560, 80], [280, 100],
+        title="Trim YuE2 Intro (Max 2 Bars)",
+        inputs=[
+            {"name": "score_abc", "type": "STRING", "link": None},
+            {"name": "max_intro_bars", "type": "INT", "widget": {"name": "max_intro_bars"}, "link": None},
+            {"name": "max_outro_bars", "type": "INT", "widget": {"name": "max_outro_bars"}, "link": None},
+        ],
+        outputs=[{"name": "trimmed_score_abc", "type": "STRING", "links": []}],
+        widgets=[2, 4],
+    )
+    add_node(
+        16, "FL_YuE2_Plan", [560, 230], [320, 200],
+        title="YuE2 Compose (2: Trimmed)",
+        inputs=[
+            {"name": "music_model", "type": "YUE2_MODEL", "link": None},
+            {"name": "style", "type": "STRING", "widget": {"name": "style"}, "link": None},
+            {"name": "lyrics", "type": "STRING", "widget": {"name": "lyrics"}, "link": None},
+            {"name": "planning", "type": "COMBO", "widget": {"name": "planning"}, "link": None},
+            {"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": None},
+            {"name": "score_abc", "type": "STRING", "shape": 7, "widget": {"name": "score_abc"}, "link": None},
+        ],
+        outputs=[
+            {"name": "composition", "type": "YUE2_PLAN", "links": []},
+            {"name": "score_abc", "type": "STRING", "links": []},
+        ],
+        widgets=[DEFAULT_STYLE, DEFAULT_LYRICS, "full", DEFAULT_SEED, "fixed", ""],
+    )
+    add_node(
+        12, "FL_YuE2_Render", [920, 210], [300, 240],
         title="YuE2 Render Music",
         inputs=[
             {"name": "music_model", "type": "YUE2_MODEL", "link": None},
@@ -399,7 +446,7 @@ def _build_engine_subgraph():
         widgets=[65, 32, 1.0, 0.95, 100, 1.2, 1.0],
     )
     add_node(
-        13, "FL_YuE2_Decode", [900, 210], [280, 100],
+        13, "FL_YuE2_Decode", [1260, 210], [280, 100],
         title="YuE2 Decode Audio",
         inputs=[
             {"name": "audio_decoder", "type": "YUE2_VAE", "link": None},
@@ -410,7 +457,7 @@ def _build_engine_subgraph():
         widgets=[256],
     )
     add_node(
-        14, "SaveAudio", [900, 350], [280, 120],
+        14, "SaveAudio", [1260, 360], [280, 120],
         title="Save Generated Music",
         inputs=[
             {"name": "audio", "type": "AUDIO", "link": None},
@@ -422,7 +469,7 @@ def _build_engine_subgraph():
 
     # Step 2: Purge Memory Gate
     add_node(
-        20, "AnimeOP_PurgeMemory", [1240, 210], [340, 160],
+        20, "AnimeOP_PurgeMemory", [1600, 210], [340, 160],
         title="Step 2: Purge Memory & Gate (YuE2 -> H3)",
         inputs=[
             {"name": "audio", "type": "AUDIO", "link": None},
@@ -570,15 +617,21 @@ def _build_engine_subgraph():
     # Connect boundary inputs (-10)
     connect(-10, 0, 20, "image", "IMAGE")
     connect(-10, 1, 11, "seed", "INT")
+    connect(-10, 1, 16, "seed", "INT")
     connect(-10, 1, 30, "seed", "INT")
     connect(-10, 1, 31, "seed", "INT")
     connect(-10, 2, 11, "lyrics", "STRING")
+    connect(-10, 2, 16, "lyrics", "STRING")
     connect(-10, 3, 11, "style", "STRING")
+    connect(-10, 3, 16, "style", "STRING")
 
     # Connect YuE2 & H3 model pipeline
     connect(10, 0, 11, "music_model", "YUE2_MODEL")
+    connect(11, 1, 15, "score_abc", "STRING")
+    connect(10, 0, 16, "music_model", "YUE2_MODEL")
+    connect(15, 0, 16, "score_abc", "STRING")
     connect(10, 0, 12, "music_model", "YUE2_MODEL")
-    connect(11, 0, 12, "composition", "YUE2_PLAN")
+    connect(16, 0, 12, "composition", "YUE2_PLAN")
     connect(10, 1, 13, "audio_decoder", "YUE2_VAE")
     connect(12, 0, 13, "music_latents", "YUE2_LATENTS")
     connect(13, 0, 14, "audio", "AUDIO")
@@ -725,7 +778,7 @@ def _build_engine_subgraph():
         {"name": "sync_to_audio_duration", "type": "BOOLEAN", "widget": {"name": "sync_to_audio_duration"}, "link": None},
     ])
     add_node(
-        300, "AnimeOP_JoinSceneClips", [1760, 210], [420, 440],
+        300, "AnimeOP_JoinSceneClips", [2000, 210], [420, 440],
         title="Step 5: Join 12 Clips + Sync Audio",
         inputs=join_inputs,
         outputs=[

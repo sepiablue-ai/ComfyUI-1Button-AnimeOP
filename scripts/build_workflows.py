@@ -479,7 +479,7 @@ def _build_engine_subgraph():
         widgets=["minimax_h3_ref2va_pruned_int8_convrot.safetensors", "default"],
     )
     add_node(
-        41, "Load LakonLab Adapter", [920, 670], [340, 106],
+        41, "Load LakonLab Adapter", [920, 710], [340, 106],
         title="pi-H3 2-step DWD Adapter",
         inputs=[
             {"name": "model", "type": "MODEL", "link": None},
@@ -490,7 +490,7 @@ def _build_engine_subgraph():
         widgets=["pi_h3_2step_dwd_adapter_int8_convrot.safetensors", 1.0],
     )
     add_node(
-        42, "MiniMaxH3SigmaShift", [920, 800], [340, 82],
+        42, "MiniMaxH3SigmaShift", [920, 890], [340, 82],
         title="MiniMax H3 Sigma Shift",
         inputs=[
             {"name": "model", "type": "MODEL", "link": None},
@@ -501,7 +501,7 @@ def _build_engine_subgraph():
         widgets=[12, 3],
     )
     add_node(
-        43, "MiniMaxLowVRAMAttention", [920, 910], [340, 64],
+        43, "MiniMaxLowVRAMAttention", [920, 1040], [340, 64],
         title="LowVRAM Attention",
         inputs=[
             {"name": "model", "type": "MODEL", "link": None},
@@ -511,7 +511,7 @@ def _build_engine_subgraph():
         widgets=[4],
     )
     add_node(
-        44, "MiniMaxChunkFeedForward", [920, 1000], [340, 82],
+        44, "MiniMaxChunkFeedForward", [920, 1170], [340, 82],
         title="Chunk FeedForward",
         inputs=[
             {"name": "model", "type": "MODEL", "link": None},
@@ -522,7 +522,7 @@ def _build_engine_subgraph():
         widgets=[2, 4096],
     )
     add_node(
-        45, "CLIPLoader", [1300, 560], [340, 106],
+        45, "CLIPLoader", [1320, 560], [340, 106],
         title="Qwen3-VL 32B",
         inputs=[
             {"name": "clip_name", "type": "COMBO", "widget": {"name": "clip_name"}, "link": None},
@@ -533,28 +533,28 @@ def _build_engine_subgraph():
         widgets=["qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "minimax", "default"],
     )
     add_node(
-        46, "VAELoader", [1300, 695], [340, 58],
+        46, "VAELoader", [1320, 740], [340, 58],
         title="Video VAE",
         inputs=[{"name": "vae_name", "type": "COMBO", "widget": {"name": "vae_name"}, "link": None}],
         outputs=[{"name": "VAE", "type": "VAE", "links": []}],
         widgets=["minimax_h3_video_vae_int8_convrot.safetensors"],
     )
     add_node(
-        47, "VAELoader", [1300, 780], [340, 58],
+        47, "VAELoader", [1320, 870], [340, 58],
         title="Audio VAE",
         inputs=[{"name": "vae_name", "type": "COMBO", "widget": {"name": "vae_name"}, "link": None}],
         outputs=[{"name": "VAE", "type": "VAE", "links": []}],
         widgets=["minimax_h3_audio_vae_fp32.safetensors"],
     )
     add_node(
-        48, "KSamplerSelect", [1300, 865], [340, 58],
+        48, "KSamplerSelect", [1320, 1000], [340, 58],
         title="Sampler (euler)",
         inputs=[{"name": "sampler_name", "type": "COMBO", "widget": {"name": "sampler_name"}, "link": None}],
         outputs=[{"name": "SAMPLER", "type": "SAMPLER", "links": []}],
         widgets=["euler"],
     )
     add_node(
-        49, "pi-Flow Scheduler", [1300, 950], [340, 130],
+        49, "pi-Flow Scheduler", [1320, 1130], [340, 130],
         title="pi-Flow Scheduler (2-step)",
         inputs=[
             {"name": "model", "type": "MODEL", "link": None},
@@ -599,8 +599,8 @@ def _build_engine_subgraph():
         base = 100 + (i - 1) * 10
         row = (i - 1) // 4
         col = (i - 1) % 4
-        ox = 200 + col * 860
-        oy = 1180 + row * 460
+        ox = 200 + col * 920
+        oy = 1380 + row * 520
 
         nid_cond = base + 0
         nid_noise = base + 1
@@ -630,14 +630,14 @@ def _build_engine_subgraph():
             widgets=["", WIDTH, HEIGHT, LENGTH, "match"],
         )
         add_node(
-            nid_noise, "RandomNoise", [ox, oy + 270], [260, 70],
+            nid_noise, "RandomNoise", [ox, oy + 310], [260, 82],
             title=f"Scene {i:02d} Noise",
             inputs=[{"name": "noise_seed", "type": "INT", "widget": {"name": "noise_seed"}, "link": None}],
             outputs=[{"name": "NOISE", "type": "NOISE", "links": []}],
             widgets=[DEFAULT_SEED + i, "fixed"],
         )
         add_node(
-            nid_guider, "BasicGuider", [ox + 290, oy], [180, 50],
+            nid_guider, "BasicGuider", [ox + 300, oy], [220, 56],
             title=f"Scene {i:02d} Guider",
             inputs=[
                 {"name": "model", "type": "MODEL", "link": None},
@@ -646,7 +646,7 @@ def _build_engine_subgraph():
             outputs=[{"name": "GUIDER", "type": "GUIDER", "links": []}],
         )
         add_node(
-            nid_sampler, "SamplerCustomAdvanced", [ox + 290, oy + 80], [220, 160],
+            nid_sampler, "SamplerCustomAdvanced", [ox + 300, oy + 110], [220, 160],
             title=f"Scene {i:02d} Sampler",
             inputs=[
                 {"name": "noise", "type": "NOISE", "link": None},
@@ -661,13 +661,13 @@ def _build_engine_subgraph():
             ],
         )
         add_node(
-            nid_decode, "DWD Decode", [ox + 290, oy + 270], [220, 46],
+            nid_decode, "DWD Decode", [ox + 300, oy + 330], [220, 52],
             title=f"Scene {i:02d} DWD Decode",
             inputs=[{"name": "samples", "type": "LATENT", "link": None}],
             outputs=[{"name": "IMAGE", "type": "IMAGE", "links": []}],
         )
         add_node(
-            nid_save, "AnimeOP_SaveSceneClip", [ox + 540, oy + 80], [260, 200],
+            nid_save, "AnimeOP_SaveSceneClip", [ox + 560, oy + 110], [280, 210],
             title=f"Scene {i:02d} Save & Free RAM",
             inputs=[
                 {"name": "images", "type": "IMAGE", "link": None},
@@ -780,8 +780,8 @@ def build_ui_workflow():
         {
             "id": 1,
             "type": "LoadImage",
-            "pos": [40, 80],
-            "size": [340, 340],
+            "pos": [40, 100],
+            "size": [360, 380],
             "flags": {},
             "order": 0,
             "mode": 0,
@@ -802,8 +802,8 @@ def build_ui_workflow():
         {
             "id": 2,
             "type": "PrimitiveInt",
-            "pos": [40, 450],
-            "size": [340, 86],
+            "pos": [40, 560],
+            "size": [360, 106],
             "flags": {},
             "order": 1,
             "mode": 0,
@@ -822,8 +822,8 @@ def build_ui_workflow():
         {
             "id": 3,
             "type": "PrimitiveStringMultiline",
-            "pos": [40, 566],
-            "size": [340, 210],
+            "pos": [40, 740],
+            "size": [360, 230],
             "flags": {},
             "order": 2,
             "mode": 0,
@@ -842,8 +842,8 @@ def build_ui_workflow():
         {
             "id": 4,
             "type": "PrimitiveStringMultiline",
-            "pos": [40, 806],
-            "size": [340, 140],
+            "pos": [40, 1040],
+            "size": [360, 180],
             "flags": {},
             "order": 3,
             "mode": 0,
@@ -862,8 +862,8 @@ def build_ui_workflow():
         {
             "id": 5,
             "type": SUBGRAPH_ID,
-            "pos": [450, 340],
-            "size": [300, 160],
+            "pos": [560, 440],
+            "size": [340, 160],
             "flags": {},
             "order": 4,
             "mode": 0,
@@ -886,8 +886,8 @@ def build_ui_workflow():
         {
             "id": 6,
             "type": "SaveVideo",
-            "pos": [820, 80],
-            "size": [560, 520],
+            "pos": [1060, 100],
+            "size": [600, 560],
             "flags": {},
             "order": 5,
             "mode": 0,
@@ -907,8 +907,8 @@ def build_ui_workflow():
         {
             "id": 7,
             "type": "PreviewAudio",
-            "pos": [820, 640],
-            "size": [560, 150],
+            "pos": [1060, 740],
+            "size": [600, 180],
             "flags": {},
             "order": 6,
             "mode": 0,
@@ -934,9 +934,9 @@ def build_ui_workflow():
     ]
 
     groups = [
-        {"title": "1. ユーザー入力（ここを変えて Queue Prompt 1回で完走）", "bounding": [20, 20, 380, 950], "color": "#3f789e"},
-        {"title": "2. サブシステム（配線と70+ノードを格納）", "bounding": [430, 280, 340, 250], "color": "#6a5acd"},
-        {"title": "3. 生成結果（完成動画＆楽曲プレビュー）", "bounding": [800, 20, 600, 800], "color": "#2a7e43"},
+        {"title": "1. ユーザー入力（ここを変えて Queue Prompt 1回で完走）", "bounding": [0, 0, 440, 1260], "color": "#3f789e"},
+        {"title": "2. サブシステム（配線と91ノードを格納）", "bounding": [520, 340, 420, 300], "color": "#6a5acd"},
+        {"title": "3. 生成結果（完成動画＆楽曲プレビュー）", "bounding": [1020, 0, 680, 960], "color": "#2a7e43"},
     ]
 
     return {
@@ -952,7 +952,7 @@ def build_ui_workflow():
         },
         "config": {},
         "extra": {
-            "ds": {"scale": 0.9, "offset": [20, 20]},
+            "ds": {"scale": 0.72, "offset": [40, 40]},
         },
         "version": 0.4,
     }

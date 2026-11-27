@@ -59,7 +59,8 @@
         1
       ],
       "max_intro_bars": 2,
-      "max_outro_bars": 4
+      "max_outro_bars": 4,
+      "target_max_sec": 57.0
     }
   },
   "16": {
@@ -99,7 +100,7 @@
         "16",
         0
       ],
-      "max_duration": 65,
+      "max_duration": 60,
       "acoustic_steps": 32,
       "temperature": 1.0,
       "top_p": 0.95,

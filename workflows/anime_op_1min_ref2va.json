@@ -706,7 +706,7 @@
             ],
             "size": [
               280,
-              100
+              110
             ],
             "flags": {},
             "order": 2,
@@ -732,6 +732,15 @@
                   "name": "max_outro_bars"
                 },
                 "link": null
+              },
+              {
+                "name": "target_max_sec",
+                "type": "FLOAT",
+                "shape": 7,
+                "widget": {
+                  "name": "target_max_sec"
+                },
+                "link": null
               }
             ],
             "outputs": [
@@ -746,10 +755,11 @@
             "properties": {
               "Node name for S&R": "AnimeOP_TrimYuE2Score"
             },
-            "title": "Trim YuE2 Intro (Max 2 Bars)",
+            "title": "Trim YuE2 Intro & Duration",
             "widgets_values": [
               2,
-              4
+              4,
+              57.0
             ]
           },
           {
@@ -942,7 +952,7 @@
             },
             "title": "YuE2 Render Music",
             "widgets_values": [
-              65,
+              60,
               32,
               1.0,
               0.95,

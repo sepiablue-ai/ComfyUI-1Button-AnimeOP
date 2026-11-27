@@ -1142,21 +1142,70 @@ def _trim_abc_section(section_lines: list[str], max_bars: int) -> list[str]:
     if not v_keep:
         return []
 
-    return [
-        section_lines[0],
-        "V: Vocal",
-        "|".join(v_keep) + "|",
-        "V: Ins",
-        "|".join(i_keep) + "|",
-    ]
+    out = [section_lines[0]]
+    for i in range(0, len(v_keep), 4):
+        v_chunk = v_keep[i:i + 4]
+        i_chunk = i_keep[i:i + 4]
+        out.append("V: Vocal")
+        out.append("|".join(v_chunk) + "|")
+        out.append("V: Ins")
+        out.append("|".join(i_chunk) + "|")
+    return out
+
+
+def _count_abc_section_bars(section_lines: list[str]) -> int:
+    vocal_bars = []
+    ins_bars = []
+    cur_voice = None
+    for line in section_lines[1:]:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("V:"):
+            vname = s[2:].strip()
+            if vname.startswith("Vocal"):
+                cur_voice = "Vocal"
+            elif vname.startswith("Ins"):
+                cur_voice = "Ins"
+            else:
+                cur_voice = None
+            continue
+        if cur_voice == "Vocal":
+            vocal_bars.extend(_expand_abc_bars(s))
+        elif cur_voice == "Ins":
+            ins_bars.extend(_expand_abc_bars(s))
+    return min(len(vocal_bars), len(ins_bars))
+
+
+def _parse_abc_sec_per_bar(header_lines: list[str]) -> tuple[float, float]:
+    import re
+    bpm = 175.0
+    beats_per_bar = 4.0
+    for line in header_lines:
+        s = line.strip()
+        m_q = re.match(r"Q:\s*(?:(\d+)/(\d+)\s*=\s*)?(\d+(?:\.\d+)?)", s)
+        if m_q:
+            q_num = float(m_q.group(1)) if m_q.group(1) else 1.0
+            q_den = float(m_q.group(2)) if m_q.group(2) else 4.0
+            q_bpm = float(m_q.group(3))
+            if q_bpm > 20.0:
+                bpm = q_bpm * (q_num / q_den) * 4.0
+        m_m = re.match(r"M:\s*(\d+)\s*/\s*(\d+)", s)
+        if m_m:
+            num = float(m_m.group(1))
+            den = float(m_m.group(2))
+            if den > 0:
+                beats_per_bar = num * (4.0 / den)
+    sec_per_bar = beats_per_bar * 60.0 / max(bpm, 40.0)
+    return bpm, sec_per_bar
 
 
 class AnimeOP_TrimYuE2Score:
     """
-    YuE2 が自動生成した ABC 楽譜の % intro（長い歌無し前奏）と % outro を
-    指定小節数へ自動トリムするノード。
+    YuE2 が自動生成した ABC 楽譜の % intro（長い歌無し前奏）・% outro および
+    BPM から算出した総小節数上限へ自動トリムするノード。
     FL_YuE2_Plan(1) -> AnimeOP_TrimYuE2Score -> FL_YuE2_Plan(2) -> FL_YuE2_Render
-    と繋ぐことで、2〜4秒以内の即ボーカル開始と60秒以内の自然完結を構造的に保証する。
+    と繋ぐことで、即ボーカル開始と 60秒枠内での自然な収まりを構造的に保証する。
     """
 
     CATEGORY = "AnimeOP"
@@ -1171,10 +1220,13 @@ class AnimeOP_TrimYuE2Score:
                 "score_abc": ("STRING", {"forceInput": True}),
                 "max_intro_bars": ("INT", {"default": 2, "min": 0, "max": 8}),
                 "max_outro_bars": ("INT", {"default": 4, "min": 1, "max": 16}),
-            }
+            },
+            "optional": {
+                "target_max_sec": ("FLOAT", {"default": 57.0, "min": 25.0, "max": 90.0, "step": 1.0}),
+            },
         }
 
-    def trim(self, score_abc, max_intro_bars=2, max_outro_bars=4):
+    def trim(self, score_abc, max_intro_bars=2, max_outro_bars=4, target_max_sec=57.0):
         if not score_abc or not score_abc.strip():
             return (score_abc,)
 
@@ -1198,22 +1250,74 @@ class AnimeOP_TrimYuE2Score:
         if not sections:
             return (score_abc,)
 
-        out_lines = list(header)
+        bpm, sec_per_bar = _parse_abc_sec_per_bar(header)
+        max_total_bars = max(16, int(float(target_max_sec) / sec_per_bar))
+
+        trimmed_sections = []
         for sec in sections:
             tag = sec[0].strip().lower()
             if tag.startswith("% intro"):
-                trimmed = _trim_abc_section(sec, int(max_intro_bars))
-                out_lines.extend(trimmed)
+                t = _trim_abc_section(sec, int(max_intro_bars))
+                if t:
+                    trimmed_sections.append(t)
             elif tag.startswith("% outro"):
-                trimmed = _trim_abc_section(sec, int(max_outro_bars))
-                out_lines.extend(trimmed)
+                t = _trim_abc_section(sec, int(max_outro_bars))
+                if t:
+                    trimmed_sections.append(t)
             else:
-                out_lines.extend(sec)
+                trimmed_sections.append(sec)
+
+        bar_counts = [_count_abc_section_bars(s) for s in trimmed_sections]
+        orig_total_bars = sum(_count_abc_section_bars(s) for s in sections)
+
+        def _total_bars():
+            return sum(bar_counts)
+
+        if _total_bars() > max_total_bars:
+            for idx, sec in enumerate(trimmed_sections):
+                if _total_bars() <= max_total_bars:
+                    break
+                if sec[0].strip().lower().startswith("% outro") and bar_counts[idx] > 2:
+                    trimmed_sections[idx] = _trim_abc_section(sec, 2)
+                    bar_counts[idx] = _count_abc_section_bars(trimmed_sections[idx])
+
+            while _total_bars() > max_total_bars:
+                candidates = [
+                    (bar_counts[idx], idx)
+                    for idx, sec in enumerate(trimmed_sections)
+                    if "chorus" in sec[0].strip().lower() and bar_counts[idx] >= 12
+                ]
+                if not candidates:
+                    break
+                candidates.sort(reverse=True)
+                _, idx = candidates[0]
+                new_bars = max(8, bar_counts[idx] - 4)
+                trimmed_sections[idx] = _trim_abc_section(trimmed_sections[idx], new_bars)
+                bar_counts[idx] = _count_abc_section_bars(trimmed_sections[idx])
+
+            while _total_bars() > max_total_bars:
+                candidates = [
+                    (bar_counts[idx], idx)
+                    for idx, sec in enumerate(trimmed_sections)
+                    if not sec[0].strip().lower().startswith(("% intro", "% outro")) and bar_counts[idx] >= 12
+                ]
+                if not candidates:
+                    break
+                candidates.sort(reverse=True)
+                _, idx = candidates[0]
+                new_bars = max(8, bar_counts[idx] - 4)
+                trimmed_sections[idx] = _trim_abc_section(trimmed_sections[idx], new_bars)
+                bar_counts[idx] = _count_abc_section_bars(trimmed_sections[idx])
+
+        out_lines = list(header)
+        for sec in trimmed_sections:
+            out_lines.extend(sec)
 
         result = "\n".join(out_lines) + "\n"
+        est_sec = _total_bars() * sec_per_bar
         print(
-            f"[AnimeOP_TrimYuE2Score] Trimmed ABC score (max_intro_bars={max_intro_bars}, max_outro_bars={max_outro_bars}): "
-            f"{len(score_abc)} -> {len(result)} chars",
+            f"[AnimeOP_TrimYuE2Score] BPM={bpm:.0f} target<={target_max_sec:.0f}s "
+            f"(bars: {orig_total_bars} -> {_total_bars()}, est={est_sec:.1f}s, chars: {len(score_abc)} -> {len(result)})",
             flush=True,
         )
         return (result,)

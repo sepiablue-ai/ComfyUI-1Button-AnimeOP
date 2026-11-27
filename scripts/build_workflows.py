@@ -59,6 +59,7 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
                 "score_abc": ["11", 1],
                 "max_intro_bars": 2,
                 "max_outro_bars": 4,
+                "target_max_sec": 57.0,
             },
         }
         p["16"] = {
@@ -77,7 +78,7 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
             "inputs": {
                 "music_model": ["10", 0],
                 "composition": ["16", 0],
-                "max_duration": 65,
+                "max_duration": 60,
                 "acoustic_steps": 32,
                 "temperature": 1.0,
                 "top_p": 0.95,
@@ -415,15 +416,16 @@ def _build_engine_subgraph():
         widgets=[DEFAULT_STYLE, DEFAULT_LYRICS, "full", DEFAULT_SEED, "fixed", ""],
     )
     add_node(
-        15, "AnimeOP_TrimYuE2Score", [560, 80], [280, 100],
-        title="Trim YuE2 Intro (Max 2 Bars)",
+        15, "AnimeOP_TrimYuE2Score", [560, 80], [280, 110],
+        title="Trim YuE2 Intro & Duration",
         inputs=[
             {"name": "score_abc", "type": "STRING", "link": None},
             {"name": "max_intro_bars", "type": "INT", "widget": {"name": "max_intro_bars"}, "link": None},
             {"name": "max_outro_bars", "type": "INT", "widget": {"name": "max_outro_bars"}, "link": None},
+            {"name": "target_max_sec", "type": "FLOAT", "shape": 7, "widget": {"name": "target_max_sec"}, "link": None},
         ],
         outputs=[{"name": "trimmed_score_abc", "type": "STRING", "links": []}],
-        widgets=[2, 4],
+        widgets=[2, 4, 57.0],
     )
     add_node(
         16, "FL_YuE2_Plan", [560, 230], [320, 200],
@@ -457,7 +459,7 @@ def _build_engine_subgraph():
             {"name": "guidance", "type": "FLOAT", "shape": 7, "widget": {"name": "guidance"}, "link": None},
         ],
         outputs=[{"name": "music_latents", "type": "YUE2_LATENTS", "links": []}],
-        widgets=[65, 32, 1.0, 0.95, 100, 1.2, 1.0],
+        widgets=[60, 32, 1.0, 0.95, 100, 1.2, 1.0],
     )
     add_node(
         13, "FL_YuE2_Decode", [1260, 210], [280, 100],

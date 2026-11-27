@@ -1344,3 +1344,21 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "AnimeOP_JoinSceneClips": "AnimeOP · Join Video / 動画結合",
     "AnimeOP_LoadAudioPath": "AnimeOP · Load Audio / 音声読込",
 }
+
+
+def _ensure_example_character_in_input():
+    """初回起動時に同梱の assets/example_character.webp を ComfyUI/input/ へ自動配置する（既存ファイルは上書きしない）。"""
+    try:
+        src = Path(__file__).resolve().parent / "assets" / "example_character.webp"
+        if not src.is_file():
+            return
+        in_dir = Path(folder_paths.get_input_directory())
+        in_dir.mkdir(parents=True, exist_ok=True)
+        dst = in_dir / "example_character.webp"
+        if not dst.exists():
+            shutil.copy2(src, dst)
+    except Exception:
+        pass
+
+
+_ensure_example_character_in_input()

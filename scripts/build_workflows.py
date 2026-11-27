@@ -2,27 +2,27 @@ import json
 from pathlib import Path
 
 DEFAULT_STYLE = (
-    "Japanese J-pop, short TV-size anime opening song, immediate vocal entry from bar 1, "
-    "vocal-first opening, youthful clear female vocal, bright and energetic, 180 BPM, major key, "
-    "crisp live drums, melodic electric guitar, sparkling piano, straight into compact verse, "
-    "soaring chorus, tight clean resolved ending."
+    "Japanese anime pop-rock, short TV-size anime opening song, immediate vocal entry from bar 1, "
+    "clear bright female vocal, energetic and emotional, 176 BPM, major key, punchy live drums, "
+    "crunchy melodic twin electric guitars, sparkling synth arpeggios, driving bassline, "
+    "compact upbeat verse, soaring anthemic chorus, tight crisp resolved ending."
 )
 DEFAULT_LYRICS = (
     "[Verse]\n"
-    "青い空へ風が吹く\n"
-    "今日という日が輝きだす\n\n"
+    "放課後のチャイムが 夕焼けを染めてく\n"
+    "ポケットの合鍵 握りしめ駆け出す\n\n"
     "[Chorus]\n"
-    "走れ未来へ 胸の鼓動が鳴り響く\n"
-    "夢の向こう側 掴み取るまで止まらない\n\n"
+    "光れセカイ まだ見ぬ季節の向こうへ\n"
+    "君と笑う今日が 奇跡に変わってゆく\n\n"
     "[Outro]\n"
-    "君と描いた明日へ"
+    "終わらない物語へ"
 )
 DEFAULT_CHAR_DESC = (
     "the exact same 2D anime character shown in <Picture 1>, "
     "strictly preserving their exact face, eyes, hairstyle, hair length, hair silhouette, body proportions, and complete outfit consistently"
 )
-DEFAULT_SEED = 831001
-DEFAULT_IMAGE = "example_character.png"
+DEFAULT_SEED = 618429
+DEFAULT_IMAGE = "example_character.webp"
 WIDTH = 1024
 HEIGHT = 576
 LENGTH = 124

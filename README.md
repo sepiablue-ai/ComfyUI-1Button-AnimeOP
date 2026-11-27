@@ -1,32 +1,58 @@
 # ComfyUI-1Button-AnimeOP
 
-**「好きなキャラクター画像1枚」と「歌詞」を入力して Queue Prompt を1回押すだけ**で、約1分間のアニメオープニング風動画（48kHzステレオ楽曲付きMP4）をローカル環境（12GB VRAM / シングルGPU）で完全自動生成する ComfyUI カスタムノード＆ワークフローパックです。
+[日本語](#日本語) | [English](#english)
 
 ---
 
-## 主な特徴
+## 日本語
 
-- **1ボタン完全自動生成（ローカルLLM不使用）:**
-  - Step 1: **YuE2** で歌詞とスタイルから約50〜60秒の48kHzステレオ楽曲を自然完結（EOS到達）で生成
-  - Step 2: **`AnimeOP_PurgeMemory`** で YuE2 モデルを強制アンロード＆GCし、VRAMを解放してから動画モデルへ移行
-  - Step 3: **2層構造「掛け算ガチャ」**（8全体テーマ × 42動き × 20屋外背景 × 12独立構図・ショットサイズ × 10自然光 × 18カメラワーク）で毎回異なるプロ品質カット割りを自動構築
-  - Step 4: **MiniMax H3 Ref2VA + `pi-H3` 2-step DWD** で 5秒 × 12シーンを逐次生成（各シーン完了直後に一時MP4へ書き出してRAM解放）
-  - Step 5: **`AnimeOP_JoinSceneClips`** で12シーンを楽曲の実際の尺へ均等同期し、無音区間ゼロで楽曲と映像が同時に終わるMP4を出力
-- **完全汎用プロンプト:** 性別・衣装・髪型バイアスおよび否定表現を含まない肯定プロンプト設計のため、男女・スカート/パンツ/スーツ・ショート/ロング/まとめ髪など、参照画像1枚を差し替えるだけで一貫性を維持します。
-- **12GB VRAM 動作検証済み:** Windows 11 Pro / NVIDIA GeForce RTX 4070 (12GB VRAM・GPU 0 単体) / 48GB RAM 環境で、1ボタン完走 **約15分**（OOM・ページング事故なし）を確認済みです。
+**「好きなキャラクター画像 1 枚」と「歌詞」を入力して Queue Prompt を 1 回押すだけ**で、約 1 分間のアニメオープニング風動画（48kHz ステレオ楽曲付き MP4）をローカル環境（12GB VRAM / シングル GPU）で完全自動生成する ComfyUI カスタムノード＆ワークフローパックです。
+
+### デモ動画 / Demo Video
+
+<!-- ======================================================================= -->
+<!-- [動画差し込み位置 / INSERT DEMO VIDEO HERE]                              -->
+<!-- GitHub の README 編集画面に完成 MP4 をドラッグ＆ドロップすると              -->
+<!-- https://github.com/user-attachments/assets/... の URL が自動生成されます。 -->
+<!-- 生成された URL をこの直下に 1 行で貼り付けてください。                      -->
+<!-- ======================================================================= -->
+
+*(Demo video placeholder — GitHub 上で MP4 をドラッグ＆ドロップしてここに貼り付け)*
+
+| 入力キャラクター画像 (`assets/example_character.webp`) | デモ動画の再現設定 |
+| :---: | :--- |
+| <img src="assets/example_character.webp" width="240" alt="Example Character" /> | ・**ワークフロー:** `workflows/anime_op_1min_ref2va.json`（初期入力のまま）<br>・**シード:** **`618429`**（`control_after_generate` を **`fixed`** に変更）<br>・**出力尺:** `57.92秒`（`1024×576` / 24fps / 48kHz ステレオ、楽曲 EOS 自然完結・音映像完全同期） |
+
+> **シードのデフォルト動作について:**
+> ワークフローの `2. Global Seed / 全体シード` は初期状態で **`randomize`** になっているため、そのまま Queue Prompt を押すと **毎回ランダムな世界観・カット割り・楽曲** が生成されます。
+> 上のデモ動画と同じ結果を再現したい場合は、シード値 **`618429`**・`control_after_generate` を **`fixed`** に設定して実行してください。
+> また、初回起動時に同梱の `assets/example_character.webp` が `ComfyUI/input/example_character.webp` へ自動配置されるため、受け取ってそのまま実行するだけで動作します。
 
 ---
 
-## インストール手順
+### 主な特徴
 
-### 1. 本リポジトリと必須カスタムノードの導入
+- **1 ボタン完全自動生成（ローカル LLM 不使用・サブグラフ 7 ノード UI）:**
+  - **Step 1 (YuE2 + `AnimeOP_TrimYuE2Score`):** 歌詞とスタイルから楽曲を生成し、ABC 楽譜のイントロを最大 2 小節・総尺を BPM 連動（目標 57 秒以内）へ自動調整して 2〜4 秒以内の即歌い出し＆自然な完結を実現します。
+  - **Step 2 (`AnimeOP_PurgeMemory`):** YuE2 モデルを強制アンロード＆GC し、VRAM を解放してから動画モデルへ移行します。
+  - **Step 3 (`AnimeOP_PromptGacha` + `gacha_presets.md`):** 16 世界観テーマ × 32 屋外ロケーション × 48 アクション（走り上限 2 回）× 12 独立構図 × 10 自然光 × カメラワークから 12 シーンを自動構築します。
+  - **Step 4 (`AnimeOP_StageConditioningGate` + MiniMax H3 Ref2VA + `pi-H3` 2-step DWD):** 全 12 シーンの Text Encode を先に一括完了してから 15GB Text Encoder を解放し、H3 本体で 5 秒 × 12 シーンを連続生成します（モデル再読み込みの SSD アクセスを削減）。
+  - **Step 5 (`AnimeOP_JoinSceneClips`):** 楽曲が 60 秒未満で自然完結（EOS）した場合は 12 シーンを `曲尺 ÷ 12` 秒へ均等トリムして音と映像を完全同時終了させ、60 秒上限到達時は 1.5 秒の自然なフェードアウトで収めます。
+- **完全汎用・口パク抑止プロンプト:** 性別・衣装・髪型バイアスや否定表現を使わず、肯定表現のみで参照画像の一貫性と自然な閉口表現を維持します。
+- **12GB VRAM 動作検証済み:** Windows 11 / NVIDIA GeForce RTX 4070 (12GB VRAM・GPU 0 単体) / 48GB RAM 環境で 1 ボタン完走 **約 14.4 分** を確認済みです。
 
-`ComfyUI/custom_nodes/` フォルダ内で以下を実行します（`ComfyUI v0.45.0` 以上・NVIDIA BF16対応GPU・`ffmpeg` が必要です）。
+---
+
+### インストール手順
+
+#### 1. 本リポジトリと必須カスタムノードの導入
+
+`ComfyUI/custom_nodes/` フォルダ内で以下を実行します（`ComfyUI v0.45.0` 以上・NVIDIA BF16 対応 GPU・`ffmpeg` が必要です）。
 
 ```bash
 cd ComfyUI/custom_nodes
 
-# 1. 本パック（補助ノード + ワークフロー一式）
+# 1. 本パック（補助ノード + ワークフロー + サンプル画像）
 git clone https://github.com/YOUR_USERNAME/ComfyUI-1Button-AnimeOP.git
 
 # 2. 音楽生成（YuE2）
@@ -35,11 +61,11 @@ git clone https://github.com/filliptm/ComfyUI-FL-YuE2.git
 # 3. 高速動画生成（pi-H3 2-step DWD）
 git clone https://github.com/Lakonik/ComfyUI-piFlow.git
 
-# 4. 12GB VRAM向け MiniMax H3 省メモリパッチ（LowVRAM Attention / Chunk FFN）
+# 4. 12GB VRAM 向け MiniMax H3 省メモリパッチ（LowVRAM Attention / Chunk FFN）
 git clone https://github.com/kijai/ComfyUI-KJNodes.git
 ```
 
-各ノードの追加依存を ComfyUI の Python 環境へインストールし、ComfyUI を再起動します。
+依存パッケージを ComfyUI の Python 環境へインストールし、ComfyUI を再起動します。
 
 ```bash
 python -m pip install -r ComfyUI-FL-YuE2/requirements.txt
@@ -47,16 +73,14 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 ```
 
 > **12GB VRAM 環境の推奨起動オプション:**
-> ComfyUI 起動時に `--disable-pinned-memory` を付けると、モデル載せ替え時のシステムRAM圧迫を抑えられます。
+> ComfyUI 起動時に `--disable-pinned-memory` を付けると、モデル載せ替え時のシステム RAM 圧迫を抑えられます。
 
----
-
-### 2. 必要モデルの配置
+#### 2. 必要モデルの配置
 
 | 種別 | ファイル名 / ディレクトリ | 配置先 (`ComfyUI/models/...`) | 入手先 |
 | :--- | :--- | :--- | :--- |
-| **YuE2 本体** | `YuE2-3B/` | `models/yue2/YuE2-3B/` | 初回実行時に自動DL（`m-a-p/YuE2-3B`） |
-| **YuE2 Audio VAE** | `YuE2-Vae/` | `models/yue2/YuE2-Vae/` | 初回実行時に自動DL（`m-a-p/YuE2-Vae`） |
+| **YuE2 本体** | `YuE2-3B/` | `models/yue2/YuE2-3B/` | 初回実行時に自動 DL（`m-a-p/YuE2-3B`） |
+| **YuE2 Audio VAE** | `YuE2-Vae/` | `models/yue2/YuE2-Vae/` | 初回実行時に自動 DL（`m-a-p/YuE2-Vae`） |
 | **拡散モデル (Ref2VA)** | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | `models/diffusion_models/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 | **pi-H3 2-step DWD アダプタ** | `pi_h3_2step_dwd_adapter_int8_convrot.safetensors` | `models/loras/` | [Lakonik/pi-H3](https://huggingface.co/Lakonik/pi-H3) |
 | **Text Encoder** | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | `models/text_encoders/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
@@ -65,45 +89,131 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 ---
 
-## 使い方（1ボタン実行）
+### 使い方（1 ボタン実行）
 
 1. ComfyUI の画面に **`workflows/anime_op_1min_ref2va.json`** をドラッグ＆ドロップします。
-2. キャンバス左上の **「1. ユーザー入力」** グループで以下を入力します：
-   - **① キャラクター画像 (1枚):** 全身または上半身が鮮明に写った2Dアニメ調キャラクター画像（縦横比は自動維持されます）
-   - **② 全体シード値:** 任意の整数（この1箇所を変えるだけで、楽曲・全体テーマ・12シーンの構図と動きが一括で切り替わります）
-   - **③ 歌詞テキスト:** 50〜60秒で完結する3セクション（`[Verse]` 2行 + `[Chorus]` 2行 + `[Outro]` 1行）が目安です
-   - **④ 楽曲スタイル指定:** ジャンル・ボーカル・テンポ等
-3. **Queue Prompt** を1回押すと、音楽生成 → メモリ解放 → 12シーン逐次生成 → 楽曲尺同期結合まで自動完走し、`ComfyUI/output/AnimeOP/` にMP4ファイルが保存されます。
+2. キャンバス左側の **「1. Inputs / 入力」** で確認・編集します（初期設定のままでもすぐ試せます）：
+   - **1. Character Image / キャラ画像:** 既定で同梱の `example_character.webp` がセットされています。お好みの 2D アニメキャラ画像に差し替え可能です。
+   - **2. Global Seed / 全体シード:** 既定は **`randomize`**。デモ動画を再現する場合は **`618429` / `fixed`** に変更します。
+   - **3. Lyrics / 歌詞:** 50〜60 秒で綺麗に収まる 3 セクション（`[Verse]` 2 行 + `[Chorus]` 2 行 + `[Outro]` 1 行）が目安です。
+   - **4. Music Style / 楽曲スタイル:** ジャンル・ボーカル・テンポ等の英語スタイル指定。
+3. **Queue Prompt** を 1 回押すと自動完走し、`ComfyUI/output/AnimeOP/` に完成 MP4 が保存されます。
+
+### シーン・背景・テーマのカスタマイズ (`gacha_presets.md`)
+
+同じフォルダの **`gacha_presets.md`** をテキストエディタで開き、`- ` の行を追加・編集するだけで、**ComfyUI を再起動せずに** 次回の Queue Prompt から即座に反映されます。
+
+### 同梱ワークフロー＆カスタムノード
+
+- **ワークフロー (`workflows/`):**
+  - `anime_op_1min_ref2va.json` — UI ドラッグ＆ドロップ用 1 ボタン統合ワークフロー（ネイティブ Subgraph 版）
+  - `anime_op_1min_ref2va.api.json` — API 実行用 完全統合ワークフロー
+  - `01_yue2_music_only.api.json` — YuE2 音楽生成のみ単体テスト用
+  - `02_video_only_12scenes.api.json` — 既存楽曲ファイルを使って動画 12 シーンのみ生成する調整用
+- **カスタムノード (`__init__.py`):**
+  - `AnimeOP_PromptGacha` / `AnimeOP_SeedSplit` / `AnimeOP_TrimYuE2Score` / `AnimeOP_PurgeMemory` / `AnimeOP_StageConditioningGate` / `AnimeOP_SaveSceneClip` / `AnimeOP_JoinSceneClips` / `AnimeOP_LoadAudioPath`
 
 ---
 
-## 同梱ワークフロー一覧
+## English
 
-- `workflows/anime_op_1min_ref2va.json` — **UIドラッグ＆ドロップ用 1ボタン完全統合ワークフロー（本体）**
-- `workflows/anime_op_1min_ref2va.api.json` — API実行用 完全統合ワークフロー
-- `workflows/01_yue2_music_only.api.json` — Step 1（YuE2 音楽生成のみ）単体ワークフロー
-- `workflows/02_video_only_12scenes.api.json` — 生成済み楽曲（`ComfyUI/input/op_music_60s.flac`）を再利用して動画12シーンのみをテストする調整用ワークフロー
+**ComfyUI-1Button-AnimeOP** is a custom node and workflow pack that automatically generates a ~1-minute anime opening style video (MP4 with 48kHz stereo music) on a single 12GB VRAM GPU — just drop **one character image** and **lyrics**, then press **Queue Prompt** once (no local LLM required).
+
+### Demo Video
+
+<!-- ======================================================================= -->
+<!-- [INSERT DEMO VIDEO HERE]                                                -->
+<!-- Drag and drop the rendered MP4 into the GitHub README editor to upload  -->
+<!-- it, then paste the generated https://github.com/user-attachments/...    -->
+<!-- URL on the line below.                                                  -->
+<!-- ======================================================================= -->
+
+*(Demo video placeholder — upload the MP4 via GitHub's README editor and paste the URL here)*
+
+| Default Input Character (`assets/example_character.webp`) | Reproducing the Demo Video |
+| :---: | :--- |
+| <img src="assets/example_character.webp" width="240" alt="Example Character" /> | ・**Workflow:** `workflows/anime_op_1min_ref2va.json` (default inputs)<br>・**Seed:** **`618429`** (change `control_after_generate` from `randomize` to **`fixed`**)<br>・**Output:** `57.92s` (`1024×576`, 24fps, 48kHz stereo, natural EOS ending, audio/video synced) |
+
+> **Seed Behavior & Zero-Setup Default:**
+> By default, `2. Global Seed / 全体シード` is set to **`randomize`** so every Queue Prompt generates a fresh world theme, camera/action sequence, and song.
+> To reproduce the exact demo video above, set the seed to **`618429`** and switch `control_after_generate` to **`fixed`**.
+> On first ComfyUI startup, `assets/example_character.webp` is automatically copied into `ComfyUI/input/example_character.webp` (without overwriting existing files), so the workflow runs out of the box.
 
 ---
 
-## 同梱カスタムノード一覧 (`__init__.py`)
+### Key Features
 
-- **`AnimeOP_PromptGacha`** — 2層構造「掛け算ガチャ」（8全体テーマ・42動き・20屋外背景・12独立構図・10自然光・18カメラワーク＋静止系アクションへの追従カメラ防止ガード）
-- **`AnimeOP_SeedSplit`** — 1つのベースシードから12シーン分のシードを分岐
-- **`AnimeOP_PurgeMemory`** — YuE2完了後にモデルアンロード＆GCを実行し、音声・画像を動画側へパススルーして実行順を保証
-- **`AnimeOP_SaveSceneClip`** — 各シーン完了直後に一時MP4書き出し＆RAM解放し、次シーンへ逐次接続
-- **`AnimeOP_JoinSceneClips`** — 12本の一時クリップを楽曲の尺へ均等同期（`sync_to_audio_duration=True`）して音声合成・MP4出力
-- **`AnimeOP_LoadAudioPath`** — 既存楽曲ファイル読み込み用（動画調整ワークフロー向け）
-
----
-
-## シーン・背景・テーマのカスタマイズ (`gacha_presets.md`)
-
-同じフォルダにある **`gacha_presets.md`** をテキストエディタで開き、`- ` の箇条書きを追加・編集するだけで、**ComfyUIを再起動せずに** 次回の Queue Prompt から即座にガチャ候補へ反映されます（初期収録：16世界観テーマ・32ロケーション・48アクション・10自然光）。
+- **True 1-Button Pipeline (Clean 7-Node Subgraph UI, No Local LLM):**
+  - **Step 1 (YuE2 + `AnimeOP_TrimYuE2Score`):** Generates 48kHz stereo vocals & music, deterministically trimming the ABC score intro to at most 2 bars and capping total bars to fit ~57s based on BPM so vocals start within 2–4 seconds and finish cleanly within 60 seconds.
+  - **Step 2 (`AnimeOP_PurgeMemory`):** Unloads YuE2 models and purges VRAM/RAM before video generation starts.
+  - **Step 3 (`AnimeOP_PromptGacha` + `gacha_presets.md`):** Builds 12 distinct scenes from 16 world themes × 32 outdoor locations × 48 actions (max 2 running scenes) × 12 shot compositions × 10 lighting styles × camera moves.
+  - **Step 4 (`AnimeOP_StageConditioningGate` + MiniMax H3 Ref2VA + `pi-H3` 2-step DWD):** Batches all 12 Text Encode passes first, unloads the 15GB Text Encoder, and then renders all 12 scenes sequentially with H3 (reducing repeated model reads and RAM pressure).
+  - **Step 5 (`AnimeOP_JoinSceneClips`):** Evenly trims all 12 clips to match the exact song duration when YuE2 finishes naturally under 60s, or applies a clean 1.5s fade-out at 60s.
+- **Universal Affirmative Prompting:** Zero gender/outfit/hairstyle bias and zero negative phrasing, maintaining consistent character identity and silent closed-lip expressions across all 12 scenes.
+- **Verified on 12GB VRAM:** Runs end-to-end in **~14.4 minutes** on Windows 11 / NVIDIA GeForce RTX 4070 (12GB VRAM, single GPU) / 48GB RAM.
 
 ---
 
-## ライセンス
+### Installation
 
-- 本リポジトリのソースコードおよびワークフローJSONは **MIT License** で提供されます。
-- 利用する各モデル（YuE2: CC BY-NC 4.0、MiniMax H3、pi-H3 等）および依存カスタムノードのライセンス条件は、それぞれの配布元リポジトリ・モデルカードの規約に従ってください。
+#### 1. Clone Required Custom Nodes
+
+Inside `ComfyUI/custom_nodes/` (requires `ComfyUI v0.45.0+`, BF16-capable NVIDIA GPU, and `ffmpeg`):
+
+```bash
+cd ComfyUI/custom_nodes
+
+# 1. This pack (custom nodes + workflows + example character)
+git clone https://github.com/YOUR_USERNAME/ComfyUI-1Button-AnimeOP.git
+
+# 2. Music generation (YuE2)
+git clone https://github.com/filliptm/ComfyUI-FL-YuE2.git
+
+# 3. Fast 2-step video generation (pi-H3 DWD)
+git clone https://github.com/Lakonik/ComfyUI-piFlow.git
+
+# 4. Low-VRAM attention & chunked FFN for MiniMax H3 on 12GB GPUs
+git clone https://github.com/kijai/ComfyUI-KJNodes.git
+```
+
+Install Python dependencies into ComfyUI's environment and restart ComfyUI:
+
+```bash
+python -m pip install -r ComfyUI-FL-YuE2/requirements.txt
+python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
+```
+
+> **Tip for 12GB VRAM GPUs:** Launch ComfyUI with `--disable-pinned-memory` to reduce system RAM pressure during model offloading.
+
+#### 2. Download Required Models
+
+| Type | File / Folder | Destination (`ComfyUI/models/...`) | Source |
+| :--- | :--- | :--- | :--- |
+| **YuE2 Model** | `YuE2-3B/` | `models/yue2/YuE2-3B/` | Auto-downloaded on first run (`m-a-p/YuE2-3B`) |
+| **YuE2 Audio VAE** | `YuE2-Vae/` | `models/yue2/YuE2-Vae/` | Auto-downloaded on first run (`m-a-p/YuE2-Vae`) |
+| **Diffusion Model (Ref2VA)** | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | `models/diffusion_models/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+| **pi-H3 2-step DWD Adapter** | `pi_h3_2step_dwd_adapter_int8_convrot.safetensors` | `models/loras/` | [Lakonik/pi-H3](https://huggingface.co/Lakonik/pi-H3) |
+| **Text Encoder** | `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | `models/text_encoders/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+| **Video VAE** | `minimax_h3_video_vae_int8_convrot.safetensors` | `models/vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+| **Audio VAE** | `minimax_h3_audio_vae_fp32.safetensors` | `models/vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
+
+---
+
+### Usage
+
+1. Drag and drop **`workflows/anime_op_1min_ref2va.json`** into ComfyUI.
+2. Review or customize the **1. Inputs / 入力** group on the left:
+   - **1. Character Image:** Defaults to `example_character.webp` (auto-staged from `assets/`). Replace with any 2D anime character image.
+   - **2. Global Seed:** Defaults to **`randomize`**. Set to **`618429`** + **`fixed`** to reproduce the demo video.
+   - **3. Lyrics:** 3-section structure (`[Verse]` 2 lines + `[Chorus]` 2 lines + `[Outro]` 1 line) fits cleanly inside 50–60 seconds.
+   - **4. Music Style:** English style tags (genre, vocal, BPM, instrumentation).
+3. Click **Queue Prompt**. The finished MP4 is saved to `ComfyUI/output/AnimeOP/`.
+
+### Customizing Themes, Locations & Actions (`gacha_presets.md`)
+
+Edit **`gacha_presets.md`** in any text editor to add or modify `- ` bullet items. Changes are hot-reloaded on the next **Queue Prompt** without restarting ComfyUI.
+
+### License
+
+- Source code and workflow JSON files in this repository are licensed under the **MIT License**.
+- Third-party models (YuE2: CC BY-NC 4.0, MiniMax H3, pi-H3, etc.) and required custom nodes remain subject to their respective licenses.

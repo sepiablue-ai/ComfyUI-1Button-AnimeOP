@@ -2,25 +2,25 @@
   "1": {
     "class_type": "LoadImage",
     "inputs": {
-      "image": "example_character.png"
+      "image": "example_character.webp"
     }
   },
   "2": {
     "class_type": "PrimitiveInt",
     "inputs": {
-      "value": 831001
+      "value": 618429
     }
   },
   "3": {
     "class_type": "PrimitiveStringMultiline",
     "inputs": {
-      "value": "[Verse]\n青い空へ風が吹く\n今日という日が輝きだす\n\n[Chorus]\n走れ未来へ 胸の鼓動が鳴り響く\n夢の向こう側 掴み取るまで止まらない\n\n[Outro]\n君と描いた明日へ"
+      "value": "[Verse]\n放課後のチャイムが 夕焼けを染めてく\nポケットの合鍵 握りしめ駆け出す\n\n[Chorus]\n光れセカイ まだ見ぬ季節の向こうへ\n君と笑う今日が 奇跡に変わってゆく\n\n[Outro]\n終わらない物語へ"
     }
   },
   "4": {
     "class_type": "PrimitiveStringMultiline",
     "inputs": {
-      "value": "Japanese J-pop, short TV-size anime opening song, immediate vocal entry from bar 1, vocal-first opening, youthful clear female vocal, bright and energetic, 180 BPM, major key, crisp live drums, melodic electric guitar, sparkling piano, straight into compact verse, soaring chorus, tight clean resolved ending."
+      "value": "Japanese anime pop-rock, short TV-size anime opening song, immediate vocal entry from bar 1, clear bright female vocal, energetic and emotional, 176 BPM, major key, punchy live drums, crunchy melodic twin electric guitars, sparkling synth arpeggios, driving bassline, compact upbeat verse, soaring anthemic chorus, tight crisp resolved ending."
     }
   },
   "10": {

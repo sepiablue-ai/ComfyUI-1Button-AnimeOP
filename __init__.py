@@ -882,10 +882,10 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "AnimeOP_PromptGacha": "AnimeOP · 2-Layer Prompt Gacha (12 Scenes)",
-    "AnimeOP_SeedSplit": "AnimeOP · Seed Splitter (12 Scenes)",
-    "AnimeOP_PurgeMemory": "AnimeOP · Purge Memory & Gate (YuE2 -> H3)",
-    "AnimeOP_SaveSceneClip": "AnimeOP · Save Scene Clip (Low RAM)",
-    "AnimeOP_JoinSceneClips": "AnimeOP · Join Clips + Audio to MP4",
-    "AnimeOP_LoadAudioPath": "AnimeOP · Load Audio Path",
+    "AnimeOP_PromptGacha": "AnimeOP · Prompt Gacha / プロンプトガチャ",
+    "AnimeOP_SeedSplit": "AnimeOP · Seed Split / シード分岐",
+    "AnimeOP_PurgeMemory": "AnimeOP · Purge Memory / メモリ解放",
+    "AnimeOP_SaveSceneClip": "AnimeOP · Save Scene / シーン保存",
+    "AnimeOP_JoinSceneClips": "AnimeOP · Join Video / 動画結合",
+    "AnimeOP_LoadAudioPath": "AnimeOP · Load Audio / 音声読込",
 }

@@ -781,11 +781,11 @@ def build_ui_workflow():
             "id": 1,
             "type": "LoadImage",
             "pos": [40, 100],
-            "size": [360, 380],
+            "size": [400, 380],
             "flags": {},
             "order": 0,
             "mode": 0,
-            "title": "① キャラクター画像 (1枚)",
+            "title": "1. Character Image / キャラ画像",
             "inputs": [
                 {"name": "image", "type": "COMBO", "widget": {"name": "image"}, "link": None},
                 {"name": "upload", "type": "IMAGEUPLOAD", "widget": {"name": "upload"}, "link": None},
@@ -803,11 +803,11 @@ def build_ui_workflow():
             "id": 2,
             "type": "PrimitiveInt",
             "pos": [40, 560],
-            "size": [360, 106],
+            "size": [400, 106],
             "flags": {},
             "order": 1,
             "mode": 0,
-            "title": "② 全体シード値 (曲・テーマ・12シーン一括変更)",
+            "title": "2. Global Seed / 全体シード",
             "inputs": [
                 {"name": "value", "type": "INT", "widget": {"name": "value"}, "link": None},
             ],
@@ -823,11 +823,11 @@ def build_ui_workflow():
             "id": 3,
             "type": "PrimitiveStringMultiline",
             "pos": [40, 740],
-            "size": [360, 230],
+            "size": [400, 230],
             "flags": {},
             "order": 2,
             "mode": 0,
-            "title": "③ 歌詞テキスト (5行構成が約50-60秒の目安)",
+            "title": "3. Lyrics / 歌詞",
             "inputs": [
                 {"name": "value", "type": "STRING", "widget": {"name": "value"}, "link": None},
             ],
@@ -843,11 +843,11 @@ def build_ui_workflow():
             "id": 4,
             "type": "PrimitiveStringMultiline",
             "pos": [40, 1040],
-            "size": [360, 180],
+            "size": [400, 180],
             "flags": {},
             "order": 3,
             "mode": 0,
-            "title": "④ 楽曲スタイル指定 (YuE2)",
+            "title": "4. Music Style / 楽曲スタイル",
             "inputs": [
                 {"name": "value", "type": "STRING", "widget": {"name": "value"}, "link": None},
             ],
@@ -862,12 +862,12 @@ def build_ui_workflow():
         {
             "id": 5,
             "type": SUBGRAPH_ID,
-            "pos": [560, 440],
-            "size": [360, 180],
+            "pos": [600, 440],
+            "size": [400, 180],
             "flags": {},
             "order": 4,
             "mode": 0,
-            "title": "Anime OP 1-Min Engine",
+            "title": "Anime OP Engine / アニメOP生成",
             "inputs": [
                 {"localized_name": "character_image", "name": "character_image", "type": "IMAGE", "link": 1},
                 {"localized_name": "seed", "name": "seed", "type": "INT", "link": 2},
@@ -886,12 +886,12 @@ def build_ui_workflow():
         {
             "id": 6,
             "type": "SaveVideo",
-            "pos": [1120, 100],
+            "pos": [1160, 100],
             "size": [600, 560],
             "flags": {},
             "order": 5,
             "mode": 0,
-            "title": "⑤ 完成アニメOP動画 (再生・保存)",
+            "title": "5. Final Anime OP / 完成動画",
             "inputs": [
                 {"localized_name": "video", "name": "video", "type": "VIDEO", "link": 5},
                 {"localized_name": "filename_prefix", "name": "filename_prefix", "type": "STRING", "widget": {"name": "filename_prefix"}, "link": None},
@@ -907,12 +907,12 @@ def build_ui_workflow():
         {
             "id": 7,
             "type": "PreviewAudio",
-            "pos": [1120, 740],
+            "pos": [1160, 740],
             "size": [600, 180],
             "flags": {},
             "order": 6,
             "mode": 0,
-            "title": "⑥ 生成された楽曲 (試聴)",
+            "title": "6. Generated Music / 生成楽曲",
             "inputs": [
                 {"localized_name": "audio", "name": "audio", "type": "AUDIO", "link": 6},
             ],
@@ -934,9 +934,9 @@ def build_ui_workflow():
     ]
 
     groups = [
-        {"title": "1. ユーザー入力（ここを変えて Queue Prompt 1回で完走）", "bounding": [0, 0, 440, 1260], "color": "#3f789e"},
-        {"title": "2. サブシステム（ダブルクリックで中身編集）", "bounding": [520, 340, 480, 340], "color": "#6a5acd"},
-        {"title": "3. 生成結果（完成動画＆楽曲プレビュー）", "bounding": [1080, 0, 680, 960], "color": "#2a7e43"},
+        {"title": "1. Inputs / 入力", "bounding": [0, 0, 480, 1260], "color": "#3f789e"},
+        {"title": "2. Engine / 処理エンジン", "bounding": [560, 340, 480, 340], "color": "#6a5acd"},
+        {"title": "3. Outputs / 生成結果", "bounding": [1120, 0, 680, 960], "color": "#2a7e43"},
     ]
 
     return {

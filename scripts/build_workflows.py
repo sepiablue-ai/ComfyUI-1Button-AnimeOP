@@ -1,0 +1,837 @@
+import json
+from pathlib import Path
+
+DEFAULT_STYLE = (
+    "Japanese J-pop, very short TV-size anime opening jingle, youthful clear female vocal, "
+    "bright and energetic, 180 BPM, major key, crisp live drums, melodic electric guitar, "
+    "sparkling piano, immediate brief intro, compact short verse, soaring chorus, "
+    "tight brief outro, immediate natural resolved clean ending."
+)
+DEFAULT_LYRICS = (
+    "[Verse]\n"
+    "青い空へ風が吹く\n"
+    "今日という日が輝きだす\n\n"
+    "[Chorus]\n"
+    "走れ未来へ 胸の鼓動が鳴り響く\n"
+    "夢の向こう側 掴み取るまで止まらない\n\n"
+    "[Outro]\n"
+    "君と描いた明日へ"
+)
+DEFAULT_CHAR_DESC = (
+    "the exact same 2D anime character shown in <Picture 1>, "
+    "strictly preserving their exact face, eyes, hairstyle, hair length, hair silhouette, body proportions, and complete outfit consistently"
+)
+DEFAULT_SEED = 831001
+DEFAULT_IMAGE = "example_character.png"
+WIDTH = 1024
+HEIGHT = 576
+LENGTH = 124
+TARGET_FRAMES = 120
+FPS = 24.0
+
+
+def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = "anime_op_1min", out_prefix: str = "AnimeOP/anime_op_1min"):
+    """API形式のワークフローを構築する。"""
+    p = {}
+
+    # 1. User Inputs
+    p["1"] = {"class_type": "LoadImage", "inputs": {"image": DEFAULT_IMAGE}}
+    p["2"] = {"class_type": "PrimitiveInt", "inputs": {"value": DEFAULT_SEED}}
+    p["3"] = {"class_type": "PrimitiveStringMultiline", "inputs": {"value": DEFAULT_LYRICS}}
+    p["4"] = {"class_type": "PrimitiveStringMultiline", "inputs": {"value": DEFAULT_STYLE}}
+
+    if include_yue2:
+        # 2. Step 1: Music Generation (YuE2)
+        p["10"] = {"class_type": "FL_YuE2_ModelLoader", "inputs": {"download_missing": True}}
+        p["11"] = {
+            "class_type": "FL_YuE2_Plan",
+            "inputs": {
+                "music_model": ["10", 0],
+                "style": ["4", 0],
+                "lyrics": ["3", 0],
+                "planning": "full",
+                "seed": ["2", 0],
+            },
+        }
+        p["12"] = {
+            "class_type": "FL_YuE2_Render",
+            "inputs": {
+                "music_model": ["10", 0],
+                "composition": ["11", 0],
+                "max_duration": 65,
+                "acoustic_steps": 32,
+                "temperature": 1.0,
+                "top_p": 0.95,
+                "top_k": 100,
+                "repetition_penalty": 1.2,
+                "guidance": 1.0,
+            },
+        }
+        p["13"] = {
+            "class_type": "FL_YuE2_Decode",
+            "inputs": {
+                "audio_decoder": ["10", 1],
+                "music_latents": ["12", 0],
+                "tile_frames": 256,
+            },
+        }
+        p["14"] = {
+            "class_type": "SaveAudio",
+            "inputs": {
+                "audio": ["13", 0],
+                "filename_prefix": f"{out_prefix}_music",
+            },
+        }
+        audio_source = ["13", 0]
+    else:
+        p["10"] = {
+            "class_type": "AnimeOP_LoadAudioPath",
+            "inputs": {"file_path": audio_path},
+        }
+        audio_source = ["10", 0]
+
+    # 3. Step 2: Purge Memory & Execution Order Gate (YuE2 -> H3)
+    p["20"] = {
+        "class_type": "AnimeOP_PurgeMemory",
+        "inputs": {
+            "audio": audio_source,
+            "image": ["1", 0],
+            "unload_models": True,
+            "free_cache": True,
+            "label": "After YuE2 -> Before H3",
+        },
+    }
+
+    # 4. Step 3: 2-Layer Prompt Gacha & Seed Split
+    p["30"] = {
+        "class_type": "AnimeOP_PromptGacha",
+        "inputs": {
+            "seed": ["2", 0],
+            "theme_mode": "random",
+            "prompt_format": "ref2va_structured",
+            "character_desc": DEFAULT_CHAR_DESC,
+        },
+    }
+    p["31"] = {
+        "class_type": "AnimeOP_SeedSplit",
+        "inputs": {"seed": ["2", 0]},
+    }
+
+    # 5. Step 4a: MiniMax H3 Ref2VA + pi-H3 2-step DWD + LowVRAM Model Setup
+    p["40"] = {
+        "class_type": "UNETLoader",
+        "inputs": {
+            "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+            "weight_dtype": "default",
+        },
+    }
+    p["41"] = {
+        "class_type": "Load LakonLab Adapter",
+        "inputs": {
+            "model": ["40", 0],
+            "adapter_name": "pi_h3_2step_dwd_adapter_int8_convrot.safetensors",
+            "adapter_strength": 1.0,
+        },
+    }
+    p["42"] = {
+        "class_type": "MiniMaxH3SigmaShift",
+        "inputs": {
+            "model": ["41", 0],
+            "shift_video": 12,
+            "shift_audio": 3,
+        },
+    }
+    p["43"] = {
+        "class_type": "MiniMaxLowVRAMAttention",
+        "inputs": {
+            "model": ["42", 0],
+            "head_chunks": 4,
+        },
+    }
+    p["44"] = {
+        "class_type": "MiniMaxChunkFeedForward",
+        "inputs": {
+            "model": ["43", 0],
+            "chunks": 2,
+            "seq_threshold": 4096,
+        },
+    }
+    p["45"] = {
+        "class_type": "CLIPLoader",
+        "inputs": {
+            "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            "type": "minimax",
+            "device": "default",
+        },
+    }
+    p["46"] = {
+        "class_type": "VAELoader",
+        "inputs": {"vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"},
+    }
+    p["47"] = {
+        "class_type": "VAELoader",
+        "inputs": {"vae_name": "minimax_h3_audio_vae_fp32.safetensors"},
+    }
+    p["48"] = {
+        "class_type": "KSamplerSelect",
+        "inputs": {"sampler_name": "euler"},
+    }
+    p["49"] = {
+        "class_type": "pi-Flow Scheduler",
+        "inputs": {
+            "model": ["44", 0],
+            "steps": 2,
+            "min_raw_t": 0.0,
+            "max_raw_t": 0.93,
+            "final_step_size_scale": 0.6,
+        },
+    }
+
+    # 6. Step 4b: 12 Sequential Scenes (5s x 12 = 60s)
+    prev_gate_image = ["20", 1]
+    prev_clip_path = None
+    clip_refs = {}
+
+    for i in range(1, 13):
+        base = 100 + (i - 1) * 10
+        nid_cond = str(base + 0)
+        nid_noise = str(base + 1)
+        nid_guider = str(base + 2)
+        nid_sampler = str(base + 3)
+        nid_decode = str(base + 4)
+        nid_save = str(base + 5)
+
+        p[nid_cond] = {
+            "class_type": "MiniMaxH3ReferenceToVideo",
+            "inputs": {
+                "clip": ["45", 0],
+                "vae": ["46", 0],
+                "audio_vae": ["47", 0],
+                "prompt": ["30", i],  # 0=theme_label, 1..12=scene_01..scene_12
+                "width": WIDTH,
+                "height": HEIGHT,
+                "length": LENGTH,
+                "ref_image_size": "match",
+                "ref_images.ref_image_0": prev_gate_image,
+            },
+        }
+        p[nid_noise] = {
+            "class_type": "RandomNoise",
+            "inputs": {"noise_seed": ["31", i - 1]},
+        }
+        p[nid_guider] = {
+            "class_type": "BasicGuider",
+            "inputs": {
+                "model": ["44", 0],
+                "conditioning": [nid_cond, 0],
+            },
+        }
+        p[nid_sampler] = {
+            "class_type": "SamplerCustomAdvanced",
+            "inputs": {
+                "noise": [nid_noise, 0],
+                "guider": [nid_guider, 0],
+                "sampler": ["48", 0],
+                "sigmas": ["49", 0],
+                "latent_image": [nid_cond, 1],
+            },
+        }
+        p[nid_decode] = {
+            "class_type": "DWD Decode",
+            "inputs": {"samples": [nid_sampler, 0]},
+        }
+        save_inputs = {
+            "images": [nid_decode, 0],
+            "gate_image": prev_gate_image,
+            "scene_index": i,
+            "fps": FPS,
+            "target_frames": TARGET_FRAMES,
+            "run_tag": run_tag,
+        }
+        if prev_clip_path is not None:
+            save_inputs["prev_clip_path"] = prev_clip_path
+        p[nid_save] = {
+            "class_type": "AnimeOP_SaveSceneClip",
+            "inputs": save_inputs,
+        }
+
+        prev_clip_path = [nid_save, 0]
+        prev_gate_image = [nid_save, 1]
+        clip_refs[f"clip_{i:02d}"] = [nid_save, 0]
+
+    # 7. Step 5: Join 12 Clips + Audio -> Final 60s MP4
+    join_inputs = {
+        "audio": ["20", 0],
+        "filename_prefix": out_prefix,
+        "fps": FPS,
+        "audio_fade_out_sec": 1.5,
+        "sync_to_audio_duration": True,
+    }
+    join_inputs.update(clip_refs)
+    p["300"] = {
+        "class_type": "AnimeOP_JoinSceneClips",
+        "inputs": join_inputs,
+    }
+    return p
+
+
+def build_ui_workflow():
+    """ComfyUI UIグラフ形式（ドラッグ＆ドロップで開ける1ボタンワークフロー）を構築する。"""
+    nodes = []
+    links = []
+    link_id = 0
+
+    def add_node(nid, ntype, pos, size, title=None, inputs=None, outputs=None, widgets=None, color=None, bgcolor=None):
+        node = {
+            "id": nid,
+            "type": ntype,
+            "pos": pos,
+            "size": size,
+            "flags": {},
+            "order": len(nodes),
+            "mode": 0,
+            "inputs": inputs or [],
+            "outputs": outputs or [],
+            "properties": {"Node name for S&R": ntype},
+        }
+        if title:
+            node["title"] = title
+        if widgets is not None:
+            node["widgets_values"] = widgets
+        if color:
+            node["color"] = color
+        if bgcolor:
+            node["bgcolor"] = bgcolor
+        nodes.append(node)
+        return node
+
+    node_map = {}
+
+    def register(node):
+        node_map[node["id"]] = node
+        return node
+
+    def connect(src_id, src_slot, dst_id, dst_slot_name, dtype):
+        nonlocal link_id
+        link_id += 1
+        lid = link_id
+        links.append([lid, src_id, src_slot, dst_id, None, dtype])
+
+        src = node_map[src_id]
+        while len(src["outputs"]) <= src_slot:
+            src["outputs"].append({"name": "", "type": dtype, "links": []})
+        if src["outputs"][src_slot]["links"] is None:
+            src["outputs"][src_slot]["links"] = []
+        src["outputs"][src_slot]["links"].append(lid)
+
+        dst = node_map[dst_id]
+        dst_slot_idx = None
+        for idx, inp in enumerate(dst["inputs"]):
+            if inp["name"] == dst_slot_name:
+                inp["link"] = lid
+                dst_slot_idx = idx
+                break
+        if dst_slot_idx is None:
+            raise ValueError(f"Input slot '{dst_slot_name}' not found on node {dst_id} ({dst['type']})")
+        links[-1][4] = dst_slot_idx
+        return lid
+
+    # =========================================================================
+    # Group 1: User Inputs (Top-Left)
+    # =========================================================================
+    register(add_node(
+        1, "LoadImage", [40, 80], [340, 340],
+        title="① キャラクター画像 (1枚)",
+        inputs=[
+            {"name": "image", "type": "COMBO", "widget": {"name": "image"}, "link": None},
+            {"name": "upload", "type": "IMAGEUPLOAD", "widget": {"name": "upload"}, "link": None},
+        ],
+        outputs=[
+            {"name": "IMAGE", "type": "IMAGE", "links": []},
+            {"name": "MASK", "type": "MASK", "links": []},
+        ],
+        widgets=[DEFAULT_IMAGE, "image"],
+        color="#2a363b", bgcolor="#3f5159",
+    ))
+    register(add_node(
+        2, "PrimitiveInt", [40, 450], [340, 90],
+        title="② 全体シード値 (変えるだけでガチャ＋全12シーン一括変更)",
+        inputs=[
+            {"name": "value", "type": "INT", "widget": {"name": "value"}, "link": None},
+        ],
+        outputs=[{"name": "INT", "type": "INT", "links": []}],
+        widgets=[DEFAULT_SEED, "fixed"],
+        color="#2a363b", bgcolor="#3f5159",
+    ))
+    register(add_node(
+        3, "PrimitiveStringMultiline", [40, 570], [340, 260],
+        title="③ 歌詞テキスト (60秒アニメOP用)",
+        inputs=[
+            {"name": "value", "type": "STRING", "widget": {"name": "value"}, "link": None},
+        ],
+        outputs=[{"name": "STRING", "type": "STRING", "links": []}],
+        widgets=[DEFAULT_LYRICS],
+        color="#2a363b", bgcolor="#3f5159",
+    ))
+    register(add_node(
+        4, "PrimitiveStringMultiline", [40, 860], [340, 140],
+        title="④ 楽曲スタイル指定 (YuE2)",
+        inputs=[
+            {"name": "value", "type": "STRING", "widget": {"name": "value"}, "link": None},
+        ],
+        outputs=[{"name": "STRING", "type": "STRING", "links": []}],
+        widgets=[DEFAULT_STYLE],
+        color="#2a363b", bgcolor="#3f5159",
+    ))
+
+    # =========================================================================
+    # Group 2: Step 1 - Music Generation (YuE2)
+    # =========================================================================
+    register(add_node(
+        10, "FL_YuE2_ModelLoader", [460, 80], [280, 90],
+        title="YuE2 Load Models (初回自動DL)",
+        inputs=[{"name": "download_missing", "type": "BOOLEAN", "widget": {"name": "download_missing"}, "link": None}],
+        outputs=[
+            {"name": "music_model", "type": "YUE2_MODEL", "links": []},
+            {"name": "audio_decoder", "type": "YUE2_VAE", "links": []},
+        ],
+        widgets=[True],
+    ))
+    register(add_node(
+        11, "FL_YuE2_Plan", [460, 210], [320, 200],
+        title="YuE2 Compose (楽譜・構成)",
+        inputs=[
+            {"name": "music_model", "type": "YUE2_MODEL", "link": None},
+            {"name": "style", "type": "STRING", "widget": {"name": "style"}, "link": None},
+            {"name": "lyrics", "type": "STRING", "widget": {"name": "lyrics"}, "link": None},
+            {"name": "planning", "type": "COMBO", "widget": {"name": "planning"}, "link": None},
+            {"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": None},
+            {"name": "score_abc", "type": "STRING", "shape": 7, "widget": {"name": "score_abc"}, "link": None},
+        ],
+        outputs=[
+            {"name": "composition", "type": "YUE2_PLAN", "links": []},
+            {"name": "score_abc", "type": "STRING", "links": []},
+        ],
+        widgets=[DEFAULT_STYLE, DEFAULT_LYRICS, "full", DEFAULT_SEED, "fixed", ""],
+    ))
+    register(add_node(
+        12, "FL_YuE2_Render", [820, 210], [300, 240],
+        title="YuE2 Render Music (最大60秒)",
+        inputs=[
+            {"name": "music_model", "type": "YUE2_MODEL", "link": None},
+            {"name": "composition", "type": "YUE2_PLAN", "link": None},
+            {"name": "max_duration", "type": "INT", "widget": {"name": "max_duration"}, "link": None},
+            {"name": "acoustic_steps", "type": "INT", "widget": {"name": "acoustic_steps"}, "link": None},
+            {"name": "temperature", "type": "FLOAT", "shape": 7, "widget": {"name": "temperature"}, "link": None},
+            {"name": "top_p", "type": "FLOAT", "shape": 7, "widget": {"name": "top_p"}, "link": None},
+            {"name": "top_k", "type": "INT", "shape": 7, "widget": {"name": "top_k"}, "link": None},
+            {"name": "repetition_penalty", "type": "FLOAT", "shape": 7, "widget": {"name": "repetition_penalty"}, "link": None},
+            {"name": "guidance", "type": "FLOAT", "shape": 7, "widget": {"name": "guidance"}, "link": None},
+        ],
+        outputs=[{"name": "music_latents", "type": "YUE2_LATENTS", "links": []}],
+        widgets=[65, 32, 1.0, 0.95, 100, 1.2, 1.0],
+    ))
+    register(add_node(
+        13, "FL_YuE2_Decode", [1160, 210], [280, 100],
+        title="YuE2 Decode Audio (48kHz Stereo)",
+        inputs=[
+            {"name": "audio_decoder", "type": "YUE2_VAE", "link": None},
+            {"name": "music_latents", "type": "YUE2_LATENTS", "link": None},
+            {"name": "tile_frames", "type": "INT", "widget": {"name": "tile_frames"}, "link": None},
+        ],
+        outputs=[{"name": "audio", "type": "AUDIO", "links": []}],
+        widgets=[256],
+    ))
+    register(add_node(
+        14, "SaveAudio", [1160, 350], [280, 120],
+        title="Save Generated 60s Music",
+        inputs=[
+            {"name": "audio", "type": "AUDIO", "link": None},
+            {"name": "filename_prefix", "type": "STRING", "widget": {"name": "filename_prefix"}, "link": None},
+        ],
+        outputs=[],
+        widgets=["AnimeOP/anime_op_1min_music"],
+    ))
+
+    # =========================================================================
+    # Group 3: Step 2 - Purge Memory & Execution Order Gate
+    # =========================================================================
+    register(add_node(
+        20, "AnimeOP_PurgeMemory", [1500, 210], [340, 160],
+        title="Step 2: 強制VRAM/RAM解放 & 実行順ゲート",
+        inputs=[
+            {"name": "audio", "type": "AUDIO", "link": None},
+            {"name": "image", "type": "IMAGE", "link": None},
+            {"name": "unload_models", "type": "BOOLEAN", "widget": {"name": "unload_models"}, "link": None},
+            {"name": "free_cache", "type": "BOOLEAN", "widget": {"name": "free_cache"}, "link": None},
+            {"name": "label", "type": "STRING", "shape": 7, "widget": {"name": "label"}, "link": None},
+        ],
+        outputs=[
+            {"name": "audio", "type": "AUDIO", "links": []},
+            {"name": "gate_image", "type": "IMAGE", "links": []},
+            {"name": "memory_log", "type": "STRING", "links": []},
+        ],
+        widgets=[True, True, "After YuE2 -> Before H3"],
+        color="#432", bgcolor="#653",
+    ))
+
+    # =========================================================================
+    # Group 4: Step 3 - 2-Layer Prompt Gacha & Seed Split
+    # =========================================================================
+    register(add_node(
+        30, "AnimeOP_PromptGacha", [460, 560], [380, 420],
+        title="Step 3: 2層構造「掛け算ガチャ」(12シーン)",
+        inputs=[
+            {"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": None},
+            {"name": "theme_mode", "type": "COMBO", "widget": {"name": "theme_mode"}, "link": None},
+            {"name": "prompt_format", "type": "COMBO", "widget": {"name": "prompt_format"}, "link": None},
+            {"name": "character_desc", "type": "STRING", "widget": {"name": "character_desc"}, "link": None},
+        ],
+        outputs=(
+            [{"name": "theme_label", "type": "STRING", "links": []}]
+            + [{"name": f"scene_{i:02d}", "type": "STRING", "links": []} for i in range(1, 13)]
+            + [{"name": "summary", "type": "STRING", "links": []}]
+        ),
+        widgets=[DEFAULT_SEED, "fixed", "random", "ref2va_structured", DEFAULT_CHAR_DESC],
+        color="#223", bgcolor="#335",
+    ))
+    register(add_node(
+        31, "AnimeOP_SeedSplit", [880, 560], [240, 290],
+        title="12シーン シード分岐",
+        inputs=[{"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": None}],
+        outputs=[{"name": f"seed_{i:02d}", "type": "INT", "links": []} for i in range(1, 13)],
+        widgets=[DEFAULT_SEED, "fixed"],
+        color="#223", bgcolor="#335",
+    ))
+
+    # =========================================================================
+    # Group 5: Step 4a - MiniMax H3 Ref2VA + pi-H3 2-step DWD Models
+    # =========================================================================
+    register(add_node(
+        40, "UNETLoader", [1200, 560], [340, 82],
+        title="MiniMax H3 Ref2VA (INT8 ConvRot)",
+        inputs=[
+            {"name": "unet_name", "type": "COMBO", "widget": {"name": "unet_name"}, "link": None},
+            {"name": "weight_dtype", "type": "COMBO", "widget": {"name": "weight_dtype"}, "link": None},
+        ],
+        outputs=[{"name": "MODEL", "type": "MODEL", "links": []}],
+        widgets=["minimax_h3_ref2va_pruned_int8_convrot.safetensors", "default"],
+    ))
+    register(add_node(
+        41, "Load LakonLab Adapter", [1200, 670], [340, 106],
+        title="pi-H3 2-step DWD Adapter",
+        inputs=[
+            {"name": "model", "type": "MODEL", "link": None},
+            {"name": "adapter_name", "type": "COMBO", "widget": {"name": "adapter_name"}, "link": None},
+            {"name": "adapter_strength", "type": "FLOAT", "widget": {"name": "adapter_strength"}, "link": None},
+        ],
+        outputs=[{"name": "MODEL", "type": "MODEL", "links": []}],
+        widgets=["pi_h3_2step_dwd_adapter_int8_convrot.safetensors", 1.0],
+    ))
+    register(add_node(
+        42, "MiniMaxH3SigmaShift", [1200, 800], [340, 82],
+        title="MiniMax H3 Sigma Shift (12 / 3)",
+        inputs=[
+            {"name": "model", "type": "MODEL", "link": None},
+            {"name": "shift_video", "type": "FLOAT", "widget": {"name": "shift_video"}, "link": None},
+            {"name": "shift_audio", "type": "FLOAT", "widget": {"name": "shift_audio"}, "link": None},
+        ],
+        outputs=[{"name": "MODEL", "type": "MODEL", "links": []}],
+        widgets=[12, 3],
+    ))
+    register(add_node(
+        43, "MiniMaxLowVRAMAttention", [1200, 910], [340, 64],
+        title="LowVRAM Attention (head_chunks=4)",
+        inputs=[
+            {"name": "model", "type": "MODEL", "link": None},
+            {"name": "head_chunks", "type": "INT", "widget": {"name": "head_chunks"}, "link": None},
+        ],
+        outputs=[{"name": "MODEL", "type": "MODEL", "links": []}],
+        widgets=[4],
+    ))
+    register(add_node(
+        44, "MiniMaxChunkFeedForward", [1200, 1000], [340, 82],
+        title="Chunk FeedForward (chunks=2)",
+        inputs=[
+            {"name": "model", "type": "MODEL", "link": None},
+            {"name": "chunks", "type": "INT", "widget": {"name": "chunks"}, "link": None},
+            {"name": "seq_threshold", "type": "INT", "widget": {"name": "seq_threshold"}, "link": None},
+        ],
+        outputs=[{"name": "MODEL", "type": "MODEL", "links": []}],
+        widgets=[2, 4096],
+    ))
+    register(add_node(
+        45, "CLIPLoader", [1580, 560], [340, 106],
+        title="Qwen3-VL 32B (NVFP4 AWQ)",
+        inputs=[
+            {"name": "clip_name", "type": "COMBO", "widget": {"name": "clip_name"}, "link": None},
+            {"name": "type", "type": "COMBO", "widget": {"name": "type"}, "link": None},
+            {"name": "device", "type": "COMBO", "shape": 7, "widget": {"name": "device"}, "link": None},
+        ],
+        outputs=[{"name": "CLIP", "type": "CLIP", "links": []}],
+        widgets=["qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "minimax", "default"],
+    ))
+    register(add_node(
+        46, "VAELoader", [1580, 695], [340, 58],
+        title="Video VAE (INT8 ConvRot)",
+        inputs=[{"name": "vae_name", "type": "COMBO", "widget": {"name": "vae_name"}, "link": None}],
+        outputs=[{"name": "VAE", "type": "VAE", "links": []}],
+        widgets=["minimax_h3_video_vae_int8_convrot.safetensors"],
+    ))
+    register(add_node(
+        47, "VAELoader", [1580, 780], [340, 58],
+        title="Audio VAE (FP32)",
+        inputs=[{"name": "vae_name", "type": "COMBO", "widget": {"name": "vae_name"}, "link": None}],
+        outputs=[{"name": "VAE", "type": "VAE", "links": []}],
+        widgets=["minimax_h3_audio_vae_fp32.safetensors"],
+    ))
+    register(add_node(
+        48, "KSamplerSelect", [1580, 865], [340, 58],
+        title="Sampler (euler)",
+        inputs=[{"name": "sampler_name", "type": "COMBO", "widget": {"name": "sampler_name"}, "link": None}],
+        outputs=[{"name": "SAMPLER", "type": "SAMPLER", "links": []}],
+        widgets=["euler"],
+    ))
+    register(add_node(
+        49, "pi-Flow Scheduler", [1580, 950], [340, 130],
+        title="pi-Flow Scheduler (2-step)",
+        inputs=[
+            {"name": "model", "type": "MODEL", "link": None},
+            {"name": "steps", "type": "INT", "widget": {"name": "steps"}, "link": None},
+            {"name": "min_raw_t", "type": "FLOAT", "widget": {"name": "min_raw_t"}, "link": None},
+            {"name": "max_raw_t", "type": "FLOAT", "widget": {"name": "max_raw_t"}, "link": None},
+            {"name": "final_step_size_scale", "type": "FLOAT", "widget": {"name": "final_step_size_scale"}, "link": None},
+        ],
+        outputs=[{"name": "SIGMAS", "type": "SIGMAS", "links": []}],
+        widgets=[2, 0.0, 0.93, 0.6],
+    ))
+
+    # Connect Steps 1-4a
+    connect(10, 0, 11, "music_model", "YUE2_MODEL")
+    connect(4, 0, 11, "style", "STRING")
+    connect(3, 0, 11, "lyrics", "STRING")
+    connect(2, 0, 11, "seed", "INT")
+    connect(10, 0, 12, "music_model", "YUE2_MODEL")
+    connect(11, 0, 12, "composition", "YUE2_PLAN")
+    connect(10, 1, 13, "audio_decoder", "YUE2_VAE")
+    connect(12, 0, 13, "music_latents", "YUE2_LATENTS")
+    connect(13, 0, 14, "audio", "AUDIO")
+
+    connect(13, 0, 20, "audio", "AUDIO")
+    connect(1, 0, 20, "image", "IMAGE")
+
+    connect(2, 0, 30, "seed", "INT")
+    connect(2, 0, 31, "seed", "INT")
+
+    connect(40, 0, 41, "model", "MODEL")
+    connect(41, 0, 42, "model", "MODEL")
+    connect(42, 0, 43, "model", "MODEL")
+    connect(43, 0, 44, "model", "MODEL")
+    connect(44, 0, 49, "model", "MODEL")
+
+    # =========================================================================
+    # Group 6: Step 4b - 12 Sequential Scenes (arranged in 3 rows x 4 cols)
+    # =========================================================================
+    prev_gate_src = (20, 1)
+    prev_clip_src = None
+    clip_sources = []
+
+    for i in range(1, 13):
+        base = 100 + (i - 1) * 10
+        row = (i - 1) // 4
+        col = (i - 1) % 4
+        ox = 40 + col * 860
+        oy = 1180 + row * 460
+
+        nid_cond = base + 0
+        nid_noise = base + 1
+        nid_guider = base + 2
+        nid_sampler = base + 3
+        nid_decode = base + 4
+        nid_save = base + 5
+
+        register(add_node(
+            nid_cond, "MiniMaxH3ReferenceToVideo", [ox, oy], [260, 240],
+            title=f"Scene {i:02d} Ref2VA",
+            inputs=[
+                {"name": "clip", "type": "CLIP", "link": None},
+                {"name": "vae", "type": "VAE", "shape": 7, "link": None},
+                {"name": "audio_vae", "type": "VAE", "shape": 7, "link": None},
+                {"name": "prompt", "type": "STRING", "widget": {"name": "prompt"}, "link": None},
+                {"name": "width", "type": "INT", "widget": {"name": "width"}, "link": None},
+                {"name": "height", "type": "INT", "widget": {"name": "height"}, "link": None},
+                {"name": "length", "type": "INT", "widget": {"name": "length"}, "link": None},
+                {"name": "ref_image_size", "type": "COMBO", "widget": {"name": "ref_image_size"}, "link": None},
+                {"name": "ref_images.ref_image_0", "type": "IMAGE", "shape": 7, "link": None},
+            ],
+            outputs=[
+                {"name": "positive", "type": "CONDITIONING", "links": []},
+                {"name": "LATENT", "type": "LATENT", "links": []},
+            ],
+            widgets=["", WIDTH, HEIGHT, LENGTH, "match"],
+        ))
+        register(add_node(
+            nid_noise, "RandomNoise", [ox, oy + 270], [260, 70],
+            title=f"Scene {i:02d} Noise",
+            inputs=[{"name": "noise_seed", "type": "INT", "widget": {"name": "noise_seed"}, "link": None}],
+            outputs=[{"name": "NOISE", "type": "NOISE", "links": []}],
+            widgets=[DEFAULT_SEED + i, "fixed"],
+        ))
+        register(add_node(
+            nid_guider, "BasicGuider", [ox + 290, oy], [180, 50],
+            title=f"Scene {i:02d} Guider",
+            inputs=[
+                {"name": "model", "type": "MODEL", "link": None},
+                {"name": "conditioning", "type": "CONDITIONING", "link": None},
+            ],
+            outputs=[{"name": "GUIDER", "type": "GUIDER", "links": []}],
+        ))
+        register(add_node(
+            nid_sampler, "SamplerCustomAdvanced", [ox + 290, oy + 80], [220, 160],
+            title=f"Scene {i:02d} Sampler",
+            inputs=[
+                {"name": "noise", "type": "NOISE", "link": None},
+                {"name": "guider", "type": "GUIDER", "link": None},
+                {"name": "sampler", "type": "SAMPLER", "link": None},
+                {"name": "sigmas", "type": "SIGMAS", "link": None},
+                {"name": "latent_image", "type": "LATENT", "link": None},
+            ],
+            outputs=[
+                {"name": "output", "type": "LATENT", "links": []},
+                {"name": "denoised_output", "type": "LATENT", "links": []},
+            ],
+        ))
+        register(add_node(
+            nid_decode, "DWD Decode", [ox + 290, oy + 270], [220, 46],
+            title=f"Scene {i:02d} DWD Decode",
+            inputs=[{"name": "samples", "type": "LATENT", "link": None}],
+            outputs=[{"name": "IMAGE", "type": "IMAGE", "links": []}],
+        ))
+        register(add_node(
+            nid_save, "AnimeOP_SaveSceneClip", [ox + 540, oy + 80], [260, 200],
+            title=f"Scene {i:02d} Save & Free RAM",
+            inputs=[
+                {"name": "images", "type": "IMAGE", "link": None},
+                {"name": "gate_image", "type": "IMAGE", "link": None},
+                {"name": "prev_clip_path", "type": "STRING", "shape": 7, "link": None},
+                {"name": "scene_index", "type": "INT", "widget": {"name": "scene_index"}, "link": None},
+                {"name": "fps", "type": "FLOAT", "widget": {"name": "fps"}, "link": None},
+                {"name": "target_frames", "type": "INT", "widget": {"name": "target_frames"}, "link": None},
+                {"name": "run_tag", "type": "STRING", "widget": {"name": "run_tag"}, "link": None},
+            ],
+            outputs=[
+                {"name": "clip_path", "type": "STRING", "links": []},
+                {"name": "next_gate_image", "type": "IMAGE", "links": []},
+            ],
+            widgets=[i, FPS, TARGET_FRAMES, "anime_op_1min"],
+        ))
+
+        connect(45, 0, nid_cond, "clip", "CLIP")
+        connect(46, 0, nid_cond, "vae", "VAE")
+        connect(47, 0, nid_cond, "audio_vae", "VAE")
+        connect(30, i, nid_cond, "prompt", "STRING")
+        connect(prev_gate_src[0], prev_gate_src[1], nid_cond, "ref_images.ref_image_0", "IMAGE")
+
+        connect(31, i - 1, nid_noise, "noise_seed", "INT")
+        connect(44, 0, nid_guider, "model", "MODEL")
+        connect(nid_cond, 0, nid_guider, "conditioning", "CONDITIONING")
+
+        connect(nid_noise, 0, nid_sampler, "noise", "NOISE")
+        connect(nid_guider, 0, nid_sampler, "guider", "GUIDER")
+        connect(48, 0, nid_sampler, "sampler", "SAMPLER")
+        connect(49, 0, nid_sampler, "sigmas", "SIGMAS")
+        connect(nid_cond, 1, nid_sampler, "latent_image", "LATENT")
+
+        connect(nid_sampler, 0, nid_decode, "samples", "LATENT")
+        connect(nid_decode, 0, nid_save, "images", "IMAGE")
+        connect(prev_gate_src[0], prev_gate_src[1], nid_save, "gate_image", "IMAGE")
+        if prev_clip_src is not None:
+            connect(prev_clip_src[0], prev_clip_src[1], nid_save, "prev_clip_path", "STRING")
+
+        prev_clip_src = (nid_save, 0)
+        prev_gate_src = (nid_save, 1)
+        clip_sources.append((i, nid_save, 0))
+
+    # =========================================================================
+    # Group 7: Step 5 - Join 12 Scenes + Audio -> Final MP4
+    # =========================================================================
+    join_inputs = [{"name": "clip_01", "type": "STRING", "link": None}]
+    join_inputs.append({"name": "audio", "type": "AUDIO", "link": None})
+    for i in range(2, 13):
+        join_inputs.append({"name": f"clip_{i:02d}", "type": "STRING", "shape": 7, "link": None})
+    join_inputs.extend([
+        {"name": "filename_prefix", "type": "STRING", "widget": {"name": "filename_prefix"}, "link": None},
+        {"name": "fps", "type": "FLOAT", "widget": {"name": "fps"}, "link": None},
+        {"name": "audio_fade_out_sec", "type": "FLOAT", "widget": {"name": "audio_fade_out_sec"}, "link": None},
+        {"name": "sync_to_audio_duration", "type": "BOOLEAN", "widget": {"name": "sync_to_audio_duration"}, "link": None},
+    ])
+    register(add_node(
+        300, "AnimeOP_JoinSceneClips", [2040, 210], [420, 440],
+        title="Step 5: 12シーン結合 + 音声合成 -> 60秒MP4出力",
+        inputs=join_inputs,
+        outputs=[{"name": "output_mp4_path", "type": "STRING", "links": []}],
+        widgets=["AnimeOP/anime_op_1min", FPS, 1.5, True],
+        color="#232", bgcolor="#353",
+    ))
+
+    connect(20, 0, 300, "audio", "AUDIO")
+    for i, src_id, src_slot in clip_sources:
+        connect(src_id, src_slot, 300, f"clip_{i:02d}", "STRING")
+
+    groups = [
+        {"title": "1. ユーザー入力 (ここを変えて Queue Prompt 1回で完走)", "bounding": [20, 20, 380, 1020], "color": "#3f789e"},
+        {"title": "2. Step 1: 音楽生成 (YuE2 60秒)", "bounding": [440, 20, 1020, 480], "color": "#8A8"},
+        {"title": "3. Step 2: 強制メモリ解放 & 実行順制御", "bounding": [1480, 150, 380, 250], "color": "#b58b2a"},
+        {"title": "4. Step 3: 2層構造ガチャ (全体テーマ + 12シーン)", "bounding": [440, 510, 710, 520], "color": "#6a5acd"},
+        {"title": "5. Step 4: MiniMax H3 Ref2VA + pi-H3 2-step DWD モデル", "bounding": [1180, 510, 770, 600], "color": "#557"},
+        {"title": "6. Step 4: 12シーン逐次生成 (5秒 × 12 = 60秒)", "bounding": [20, 1120, 3440, 1440], "color": "#446"},
+        {"title": "7. Step 5: 映像結合・音声合成・MP4書き出し", "bounding": [2020, 150, 460, 530], "color": "#2a7e43"},
+    ]
+
+    return {
+        "last_node_id": 300,
+        "last_link_id": link_id,
+        "nodes": nodes,
+        "links": links,
+        "groups": groups,
+        "config": {},
+        "extra": {
+            "ds": {"scale": 0.6, "offset": [0, 0]},
+        },
+        "version": 0.4,
+    }
+
+
+def main():
+    root = Path(__file__).resolve().parent.parent
+    wf_dir = root / "workflows"
+    wf_dir.mkdir(parents=True, exist_ok=True)
+
+    # 1. Final 1-button UI workflow
+    ui_wf = build_ui_workflow()
+    (wf_dir / "anime_op_1min_ref2va.json").write_text(
+        json.dumps(ui_wf, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    # 2. Final 1-button API workflow
+    api_full = build_api_workflow(include_yue2=True, run_tag="anime_op_1min_full", out_prefix="AnimeOP/anime_op_1min_full")
+    (wf_dir / "anime_op_1min_ref2va.api.json").write_text(
+        json.dumps(api_full, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+
+    # 3. Video-only 12-scene API workflow (reuses generated 60s music)
+    music_path = "op_music_60s.flac"
+    api_video_only = build_api_workflow(
+        include_yue2=False,
+        audio_path=music_path,
+        run_tag="anime_op_1min_video_only",
+        out_prefix="AnimeOP/anime_op_1min_video_only",
+    )
+    (wf_dir / "02_video_only_12scenes.api.json").write_text(
+        json.dumps(api_video_only, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print("Generated all workflows successfully!")
+
+
+if __name__ == "__main__":
+    main()

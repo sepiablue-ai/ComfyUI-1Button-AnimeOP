@@ -1,0 +1,47 @@
+{
+  "1": {
+    "class_type": "FL_YuE2_ModelLoader",
+    "inputs": {
+      "download_missing": true
+    }
+  },
+  "2": {
+    "class_type": "FL_YuE2_Plan",
+    "inputs": {
+      "music_model": ["1", 0],
+      "style": "Japanese J-pop, very short TV-size anime opening jingle, youthful clear female vocal, bright and energetic, 180 BPM, major key, crisp live drums, melodic electric guitar, sparkling piano, immediate brief intro, compact short verse, soaring chorus, tight brief outro, immediate natural resolved clean ending.",
+      "lyrics": "[Verse]\n青い空へ風が吹く\n今日という日が輝きだす\n\n[Chorus]\n走れ未来へ 胸の鼓動が鳴り響く\n夢の向こう側 掴み取るまで止まらない\n\n[Outro]\n君と描いた明日へ",
+      "planning": "full",
+      "seed": 831001
+    }
+  },
+  "3": {
+    "class_type": "FL_YuE2_Render",
+    "inputs": {
+      "music_model": ["1", 0],
+      "composition": ["2", 0],
+      "max_duration": 65,
+      "acoustic_steps": 32,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2,
+      "guidance": 1.0
+    }
+  },
+  "4": {
+    "class_type": "FL_YuE2_Decode",
+    "inputs": {
+      "audio_decoder": ["1", 1],
+      "music_latents": ["3", 0],
+      "tile_frames": 256
+    }
+  },
+  "5": {
+    "class_type": "SaveAudio",
+    "inputs": {
+      "audio": ["4", 0],
+      "filename_prefix": "AnimeOP_Music/op_music_60s_v4"
+    }
+  }
+}

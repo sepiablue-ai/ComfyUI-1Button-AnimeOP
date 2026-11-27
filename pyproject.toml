@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-1button-animeop"
+description = "1-Button 1-Minute Anime Opening Generator for ComfyUI (YuE2 + MiniMax H3 Ref2VA pi-H3 2-step DWD) with 2-layer multiplicative prompt gacha, memory purge gate, and audio-synced clip assembly."
+version = "1.0.0"
+license = { file = "LICENSE" }
+dependencies = ["soundfile"]
+
+[project.urls]
+Repository = "https://github.com/YOUR_USERNAME/ComfyUI-1Button-AnimeOP"
+
+[tool.comfy]
+PublisherId = ""
+DisplayName = "ComfyUI-1Button-AnimeOP"
+Icon = ""

@@ -1,0 +1,1487 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "example_character.png"
+    }
+  },
+  "2": {
+    "class_type": "PrimitiveInt",
+    "inputs": {
+      "value": 831001
+    }
+  },
+  "3": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "[Verse]\n青い空へ風が吹く\n今日という日が輝きだす\n\n[Chorus]\n走れ未来へ 胸の鼓動が鳴り響く\n夢の向こう側 掴み取るまで止まらない\n\n[Outro]\n君と描いた明日へ"
+    }
+  },
+  "4": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "Japanese J-pop, very short TV-size anime opening jingle, youthful clear female vocal, bright and energetic, 180 BPM, major key, crisp live drums, melodic electric guitar, sparkling piano, immediate brief intro, compact short verse, soaring chorus, tight brief outro, immediate natural resolved clean ending."
+    }
+  },
+  "10": {
+    "class_type": "AnimeOP_LoadAudioPath",
+    "inputs": {
+      "file_path": "op_music_60s.flac"
+    }
+  },
+  "20": {
+    "class_type": "AnimeOP_PurgeMemory",
+    "inputs": {
+      "audio": [
+        "10",
+        0
+      ],
+      "image": [
+        "1",
+        0
+      ],
+      "unload_models": true,
+      "free_cache": true,
+      "label": "After YuE2 -> Before H3"
+    }
+  },
+  "30": {
+    "class_type": "AnimeOP_PromptGacha",
+    "inputs": {
+      "seed": [
+        "2",
+        0
+      ],
+      "theme_mode": "random",
+      "prompt_format": "ref2va_structured",
+      "character_desc": "the exact same 2D anime character shown in <Picture 1>, strictly preserving their exact face, eyes, hairstyle, hair length, hair silhouette, body proportions, and complete outfit consistently"
+    }
+  },
+  "31": {
+    "class_type": "AnimeOP_SeedSplit",
+    "inputs": {
+      "seed": [
+        "2",
+        0
+      ]
+    }
+  },
+  "40": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "41": {
+    "class_type": "Load LakonLab Adapter",
+    "inputs": {
+      "model": [
+        "40",
+        0
+      ],
+      "adapter_name": "pi_h3_2step_dwd_adapter_int8_convrot.safetensors",
+      "adapter_strength": 1.0
+    }
+  },
+  "42": {
+    "class_type": "MiniMaxH3SigmaShift",
+    "inputs": {
+      "model": [
+        "41",
+        0
+      ],
+      "shift_video": 12,
+      "shift_audio": 3
+    }
+  },
+  "43": {
+    "class_type": "MiniMaxLowVRAMAttention",
+    "inputs": {
+      "model": [
+        "42",
+        0
+      ],
+      "head_chunks": 4
+    }
+  },
+  "44": {
+    "class_type": "MiniMaxChunkFeedForward",
+    "inputs": {
+      "model": [
+        "43",
+        0
+      ],
+      "chunks": 2,
+      "seq_threshold": 4096
+    }
+  },
+  "45": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "default"
+    }
+  },
+  "46": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_video_vae_int8_convrot.safetensors"
+    }
+  },
+  "47": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+    }
+  },
+  "48": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "49": {
+    "class_type": "pi-Flow Scheduler",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "steps": 2,
+      "min_raw_t": 0.0,
+      "max_raw_t": 0.93,
+      "final_step_size_scale": 0.6
+    }
+  },
+  "100": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        1
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "20",
+        1
+      ]
+    }
+  },
+  "101": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        0
+      ]
+    }
+  },
+  "102": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "100",
+        0
+      ]
+    }
+  },
+  "103": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "101",
+        0
+      ],
+      "guider": [
+        "102",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "100",
+        1
+      ]
+    }
+  },
+  "104": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "103",
+        0
+      ]
+    }
+  },
+  "105": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "104",
+        0
+      ],
+      "gate_image": [
+        "20",
+        1
+      ],
+      "scene_index": 1,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only"
+    }
+  },
+  "110": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        2
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "105",
+        1
+      ]
+    }
+  },
+  "111": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        1
+      ]
+    }
+  },
+  "112": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "110",
+        0
+      ]
+    }
+  },
+  "113": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "111",
+        0
+      ],
+      "guider": [
+        "112",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "110",
+        1
+      ]
+    }
+  },
+  "114": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "113",
+        0
+      ]
+    }
+  },
+  "115": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "114",
+        0
+      ],
+      "gate_image": [
+        "105",
+        1
+      ],
+      "scene_index": 2,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "105",
+        0
+      ]
+    }
+  },
+  "120": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        3
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "115",
+        1
+      ]
+    }
+  },
+  "121": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        2
+      ]
+    }
+  },
+  "122": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "120",
+        0
+      ]
+    }
+  },
+  "123": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "121",
+        0
+      ],
+      "guider": [
+        "122",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "120",
+        1
+      ]
+    }
+  },
+  "124": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "123",
+        0
+      ]
+    }
+  },
+  "125": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "124",
+        0
+      ],
+      "gate_image": [
+        "115",
+        1
+      ],
+      "scene_index": 3,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "115",
+        0
+      ]
+    }
+  },
+  "130": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        4
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "125",
+        1
+      ]
+    }
+  },
+  "131": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        3
+      ]
+    }
+  },
+  "132": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "130",
+        0
+      ]
+    }
+  },
+  "133": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "131",
+        0
+      ],
+      "guider": [
+        "132",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "130",
+        1
+      ]
+    }
+  },
+  "134": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "133",
+        0
+      ]
+    }
+  },
+  "135": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "134",
+        0
+      ],
+      "gate_image": [
+        "125",
+        1
+      ],
+      "scene_index": 4,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "125",
+        0
+      ]
+    }
+  },
+  "140": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        5
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "135",
+        1
+      ]
+    }
+  },
+  "141": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        4
+      ]
+    }
+  },
+  "142": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "140",
+        0
+      ]
+    }
+  },
+  "143": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "141",
+        0
+      ],
+      "guider": [
+        "142",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "140",
+        1
+      ]
+    }
+  },
+  "144": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "143",
+        0
+      ]
+    }
+  },
+  "145": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "144",
+        0
+      ],
+      "gate_image": [
+        "135",
+        1
+      ],
+      "scene_index": 5,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "135",
+        0
+      ]
+    }
+  },
+  "150": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        6
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "145",
+        1
+      ]
+    }
+  },
+  "151": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        5
+      ]
+    }
+  },
+  "152": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "150",
+        0
+      ]
+    }
+  },
+  "153": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "151",
+        0
+      ],
+      "guider": [
+        "152",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "150",
+        1
+      ]
+    }
+  },
+  "154": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "153",
+        0
+      ]
+    }
+  },
+  "155": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "154",
+        0
+      ],
+      "gate_image": [
+        "145",
+        1
+      ],
+      "scene_index": 6,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "145",
+        0
+      ]
+    }
+  },
+  "160": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        7
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "155",
+        1
+      ]
+    }
+  },
+  "161": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        6
+      ]
+    }
+  },
+  "162": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "160",
+        0
+      ]
+    }
+  },
+  "163": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "161",
+        0
+      ],
+      "guider": [
+        "162",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "160",
+        1
+      ]
+    }
+  },
+  "164": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "163",
+        0
+      ]
+    }
+  },
+  "165": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "164",
+        0
+      ],
+      "gate_image": [
+        "155",
+        1
+      ],
+      "scene_index": 7,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "155",
+        0
+      ]
+    }
+  },
+  "170": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        8
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "165",
+        1
+      ]
+    }
+  },
+  "171": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        7
+      ]
+    }
+  },
+  "172": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "170",
+        0
+      ]
+    }
+  },
+  "173": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "171",
+        0
+      ],
+      "guider": [
+        "172",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "170",
+        1
+      ]
+    }
+  },
+  "174": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "173",
+        0
+      ]
+    }
+  },
+  "175": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "174",
+        0
+      ],
+      "gate_image": [
+        "165",
+        1
+      ],
+      "scene_index": 8,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "165",
+        0
+      ]
+    }
+  },
+  "180": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        9
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "175",
+        1
+      ]
+    }
+  },
+  "181": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        8
+      ]
+    }
+  },
+  "182": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "180",
+        0
+      ]
+    }
+  },
+  "183": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "181",
+        0
+      ],
+      "guider": [
+        "182",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "180",
+        1
+      ]
+    }
+  },
+  "184": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "183",
+        0
+      ]
+    }
+  },
+  "185": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "184",
+        0
+      ],
+      "gate_image": [
+        "175",
+        1
+      ],
+      "scene_index": 9,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "175",
+        0
+      ]
+    }
+  },
+  "190": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        10
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "185",
+        1
+      ]
+    }
+  },
+  "191": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        9
+      ]
+    }
+  },
+  "192": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "190",
+        0
+      ]
+    }
+  },
+  "193": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "191",
+        0
+      ],
+      "guider": [
+        "192",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "190",
+        1
+      ]
+    }
+  },
+  "194": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "193",
+        0
+      ]
+    }
+  },
+  "195": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "194",
+        0
+      ],
+      "gate_image": [
+        "185",
+        1
+      ],
+      "scene_index": 10,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "185",
+        0
+      ]
+    }
+  },
+  "200": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        11
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "195",
+        1
+      ]
+    }
+  },
+  "201": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        10
+      ]
+    }
+  },
+  "202": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "200",
+        0
+      ]
+    }
+  },
+  "203": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "201",
+        0
+      ],
+      "guider": [
+        "202",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "200",
+        1
+      ]
+    }
+  },
+  "204": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "203",
+        0
+      ]
+    }
+  },
+  "205": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "204",
+        0
+      ],
+      "gate_image": [
+        "195",
+        1
+      ],
+      "scene_index": 11,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "195",
+        0
+      ]
+    }
+  },
+  "210": {
+    "class_type": "MiniMaxH3ReferenceToVideo",
+    "inputs": {
+      "clip": [
+        "45",
+        0
+      ],
+      "vae": [
+        "46",
+        0
+      ],
+      "audio_vae": [
+        "47",
+        0
+      ],
+      "prompt": [
+        "30",
+        12
+      ],
+      "width": 1024,
+      "height": 576,
+      "length": 124,
+      "ref_image_size": "match",
+      "ref_images.ref_image_0": [
+        "205",
+        1
+      ]
+    }
+  },
+  "211": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": [
+        "31",
+        11
+      ]
+    }
+  },
+  "212": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "44",
+        0
+      ],
+      "conditioning": [
+        "210",
+        0
+      ]
+    }
+  },
+  "213": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "211",
+        0
+      ],
+      "guider": [
+        "212",
+        0
+      ],
+      "sampler": [
+        "48",
+        0
+      ],
+      "sigmas": [
+        "49",
+        0
+      ],
+      "latent_image": [
+        "210",
+        1
+      ]
+    }
+  },
+  "214": {
+    "class_type": "DWD Decode",
+    "inputs": {
+      "samples": [
+        "213",
+        0
+      ]
+    }
+  },
+  "215": {
+    "class_type": "AnimeOP_SaveSceneClip",
+    "inputs": {
+      "images": [
+        "214",
+        0
+      ],
+      "gate_image": [
+        "205",
+        1
+      ],
+      "scene_index": 12,
+      "fps": 24.0,
+      "target_frames": 120,
+      "run_tag": "anime_op_1min_video_only",
+      "prev_clip_path": [
+        "205",
+        0
+      ]
+    }
+  },
+  "300": {
+    "class_type": "AnimeOP_JoinSceneClips",
+    "inputs": {
+      "audio": [
+        "20",
+        0
+      ],
+      "filename_prefix": "AnimeOP/anime_op_1min_video_only",
+      "fps": 24.0,
+      "audio_fade_out_sec": 1.5,
+      "sync_to_audio_duration": true,
+      "clip_01": [
+        "105",
+        0
+      ],
+      "clip_02": [
+        "115",
+        0
+      ],
+      "clip_03": [
+        "125",
+        0
+      ],
+      "clip_04": [
+        "135",
+        0
+      ],
+      "clip_05": [
+        "145",
+        0
+      ],
+      "clip_06": [
+        "155",
+        0
+      ],
+      "clip_07": [
+        "165",
+        0
+      ],
+      "clip_08": [
+        "175",
+        0
+      ],
+      "clip_09": [
+        "185",
+        0
+      ],
+      "clip_10": [
+        "195",
+        0
+      ],
+      "clip_11": [
+        "205",
+        0
+      ],
+      "clip_12": [
+        "215",
+        0
+      ]
+    }
+  }
+}

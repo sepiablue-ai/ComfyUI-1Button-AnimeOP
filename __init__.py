@@ -293,59 +293,59 @@ CAMERA_STATIONARY = [
 # 強度別アクション（計48種：視覚的に明確に異なるシチュエーション中心）
 # 各タプル: (action_text, is_moving, is_running)
 ACTIONS_QUIET = [
-    ("sits peacefully on a wooden park bench, gently closing a hardcover book on their lap and looking up at the wide sky", False, False),
+    ("sits peacefully on a wooden park bench, gently closing a hardcover book on their lap and looking up at the wide sky with a calm closed-lip expression", False, False),
     ("crouches gently beside blooming wildflowers, gazing tenderly at a blossom with a warm closed-lip smile", False, False),
-    ("sits relaxed on broad sunlit stone steps with elbows resting lightly on knees, gazing out at the distant horizon", False, False),
-    ("stands firmly in place and holds one open palm up toward the sky to catch drifting petals or light", False, False),
-    ("stands calmly with both hands clasped loosely behind their back, admiring the sweeping panoramic view", False, False),
-    ("crouches near the calm water's edge, watching gentle ripples shimmer across the reflective surface", False, False),
+    ("sits relaxed on broad sunlit stone steps with elbows resting lightly on knees, gazing silently out at the distant horizon", False, False),
+    ("stands firmly in place and holds one open palm up toward the sky to catch drifting petals or light with serene eyes", False, False),
+    ("stands calmly with both hands clasped loosely behind their back, admiring the sweeping panoramic view in quiet stillness", False, False),
+    ("crouches near the calm water's edge, watching gentle ripples shimmer across the reflective surface with a soft closed-lip expression", False, False),
     ("leans back gently against the trunk of a tall leafy tree in dappled sunlight, eyes opening slowly toward the sky", False, False),
-    ("stands firmly in place and glances warmly back over one shoulder with a bright gentle closed-lip smile", False, False),
+    ("stands firmly in place and glances warmly back over one shoulder with a gentle closed-lip smile", False, False),
     ("holds a folded paper airplane gently in both hands while gazing thoughtfully out over the open vista", False, False),
     ("sits calmly on a grassy hillside with knees tucked loosely, watching fluffy clouds drift across the vast sky", False, False),
-    ("stands tall in the center of the open plaza and takes a deep peaceful breath, lifting their chin toward the sky", False, False),
-    ("places one hand gently over their chest in quiet resolve while gazing steadily forward", False, False),
-    ("raises both hands slightly to frame the distant scenery as if taking a mental photograph, smiling softly", False, False),
-    ("stands calmly at the sunlit shoreline watching gentle waves roll onto the sand", False, False),
+    ("stands tall in the center of the open plaza, lifting their chin gracefully toward the sky with serene eyes and gently closed lips", False, False),
+    ("places one hand gently over their chest in quiet resolve while gazing steadily forward with closed lips", False, False),
+    ("raises both hands slightly to frame the distant scenery as if taking a mental photograph, with a faint closed-lip smile", False, False),
+    ("stands calmly at the sunlit shoreline watching gentle waves roll onto the sand in quiet contemplation", False, False),
     ("holds a clear umbrella rested lightly over one shoulder while standing calmly and gazing up at the sky", False, False),
-    ("stands tall with both feet firmly planted in an iconic serene key-visual stance looking warmly toward the viewer", False, False),
+    ("stands tall with both feet firmly planted in an iconic serene key-visual stance looking steadily toward the viewer with closed lips", False, False),
 ]
 
 ACTIONS_MEDIUM = [
-    ("pushes a classic bicycle gently along the scenic sunlit path while gazing happily at the surrounding scenery", True, False),
-    ("launches a white paper airplane smoothly into the open air and watches it glide upward with a bright smile", False, False),
+    ("pushes a classic bicycle gently along the scenic sunlit path while gazing quietly at the surrounding scenery", True, False),
+    ("launches a white paper airplane smoothly into the open air and watches it glide upward with a soft closed-lip smile", False, False),
     ("strolls gracefully through blooming flowers, lightly brushing fingertips across the blossoms as they walk", True, False),
     ("descends a wide outdoor stone staircase at a lively easygoing pace with clear steady footsteps", True, False),
-    ("walks along the sunlit sandy shoreline, playfully stepping around gentle incoming waves", True, False),
-    ("twirls a clear umbrella lightly while strolling along the broad sunlit walkway with a cheerful smile", True, False),
-    ("extends one hand warmly forward toward the camera in an inviting gesture while stepping gently ahead", True, False),
-    ("rises purposefully from a wooden bench and steps briskly onto the sunlit path ahead", True, False),
-    ("stretches both arms upward in a refreshing morning stretch while walking casually across the open plaza", True, False),
-    ("steps along the sunlit walkway with a light buoyant skipping rhythm and bright cheerful eyes", True, False),
-    ("points playfully toward the distant sky or horizon while strolling along the scenic overlook", True, False),
-    ("walks steadily forward from left to right and gives a cheerful small wave while keeping their mouth gently closed", True, False),
-    ("climbs up a broad outdoor stone stairway step by step, looking up brightly toward the sky at the top", True, False),
-    ("pivots smoothly in a graceful half-turn in the middle of the sunlit plaza, eyes brightening with determination", False, False),
-    ("walks briskly along the stone cobblestone avenue carrying a small shoulder bag with natural everyday charm", True, False),
-    ("releases a handful of bright petals or autumn leaves into the breeze while smiling warmly", False, False),
+    ("walks along the sunlit sandy shoreline, stepping lightly along the edge of gentle incoming waves", True, False),
+    ("twirls a clear umbrella lightly while strolling along the broad sunlit walkway with a gentle closed-lip smile", True, False),
+    ("extends one hand warmly forward toward the camera in an inviting gesture while stepping gently ahead with closed lips", True, False),
+    ("rises purposefully from a wooden bench and steps briskly onto the sunlit path ahead with calm resolve", True, False),
+    ("walks steadily across the sunlit plaza while gently shielding their eyes from the bright sunlight with one hand", True, False),
+    ("steps lightly along the sunlit walkway with an airy graceful stride and bright expressive eyes", True, False),
+    ("points gracefully toward the distant horizon while strolling along the scenic overlook with a calm closed-lip smile", True, False),
+    ("walks steadily forward from left to right, turning their head slightly toward the camera with a calm confident closed-lip smile", True, False),
+    ("climbs up a broad outdoor stone stairway step by step, looking up steadily toward the sky at the top", True, False),
+    ("pivots smoothly in a graceful half-turn in the middle of the sunlit plaza, eyes brightening with quiet determination", False, False),
+    ("walks briskly along the stone cobblestone avenue carrying a small shoulder bag with natural everyday poise", True, False),
+    ("releases a handful of bright petals or autumn leaves into the breeze while watching them drift with a soft closed-lip smile", False, False),
 ]
 
 ACTIONS_DYNAMIC = [
-    ("stands firmly planted in the open plaza and spreads both arms wide open against the expansive sky in an exhilarating triumphant pose", False, False),
-    ("leaps gracefully high into the air in a joyful full-body jump against the vast open sky and lands cleanly", True, False),
-    ("stands firmly grounded and raises one arm high toward the open sky in a bold inspiring anime opening gesture", False, False),
-    ("executes a joyful sweeping full-body spin in place on the wide sunlit plaza and strikes a confident pose", False, False),
-    ("hops playfully over a sparkling shallow puddle on the sunlit plaza and lands smoothly in stride", True, False),
-    ("climbs briskly up a wide outdoor stone staircase with lively athletic energy and turns triumphantly near the top", True, False),
-    ("throws a paper airplane vigorously toward the bright sky with a sweeping dynamic arm motion and joyful smile", False, False),
-    ("bounds playfully forward in an energetic skip-hop across the wide sunlit meadow with arms swinging freely", True, False),
-    ("turns mid-stride and reaches one hand warmly toward the camera with a radiant triumphant expression", True, False),
-    ("steps up onto a wide low stone platform and opens their posture proudly toward the sweeping horizon", True, False),
-    ("waves both hands enthusiastically high above their head against the vast sky with joyous energy", False, False),
-    ("takes a bold heroic wide-legged stance on the sunlit plaza with bright determined eyes facing forward", False, False),
-    ("jogs smoothly from left to right along the straight sunlit path with natural balanced running strides", True, True),
-    ("jogs steadily forward along the wide scenic promenade toward the front-left of the frame with natural motion", True, True),
-    ("jogs briskly along the sunlit sandy beach beside gentle sparkling waves with joyful momentum", True, True),
+    ("stands firmly planted in the open plaza as a strong breeze sweeps past, lightly steadying their hair with one hand while gazing resolutely at the distant sky", False, False),
+    ("leaps gracefully into the air in a clean cinematic full-body jump against the vast open sky and lands smoothly", True, False),
+    ("stands firmly grounded and raises one arm sleekly toward the open sky in a dramatic iconic anime opening silhouette pose", False, False),
+    ("executes a graceful sweeping full-body turn in place on the wide sunlit plaza, hair and outfit trailing in the wind before locking a confident gaze forward", False, False),
+    ("steps briskly over a sparkling shallow puddle on the sunlit plaza and lands smoothly in stride", True, False),
+    ("climbs briskly up a wide outdoor stone staircase with lively athletic energy and looks back over one shoulder near the top", True, False),
+    ("throws a paper airplane smoothly toward the bright sky with a sweeping dynamic arm motion and calm closed-lip smile", False, False),
+    ("dashes lightly forward a few steps across the wide sunlit meadow and halts sharply to gaze out toward the sweeping horizon", True, False),
+    ("turns mid-stride and reaches one hand gracefully toward the camera with bright determined eyes and closed lips", True, False),
+    ("steps up onto a wide low stone platform and stands tall facing the sweeping horizon as the wind catches their hair", True, False),
+    ("stands firmly on the scenic overlook, reaching one hand slowly outward toward the distant horizon as sunlight catches their fingertips", False, False),
+    ("takes a bold heroic stance on the sunlit plaza with bright determined eyes facing forward and lips gently closed", False, False),
+    ("jogs smoothly from left to right along the straight sunlit path with natural balanced running strides and focused eyes", True, True),
+    ("jogs steadily forward along the wide scenic promenade toward the front-left of the frame with natural athletic motion", True, True),
+    ("jogs briskly along the sunlit sandy beach beside gentle sparkling waves with crisp forward momentum", True, True),
     ("jogs energetically across the broad flower-lined hilltop path as birds soar across the open sky", True, True),
 ]
 
@@ -489,12 +489,12 @@ def _format_ref2va_prompt(
     strict_rules = (
         "Strictly keep <Subject 1>'s exact hairstyle, hair length, hair silhouette, and complete outfit from <Picture 1> consistent in every frame. "
         "Single cohesive continuous outdoor environment with clean painted anime scenery, crisp realistic spatial perspective, and natural daylight. "
-        "The character's mouth stays gently closed in a calm serene expression with completely still lips. "
+        "The character remains completely silent throughout all 5 seconds with lips smoothly closed and still in every frame, expressing emotion purely through expressive eyes and graceful movement. "
         "Clean cinema-grade 2D animation frame with pure environmental backgrounds and clear open scenery."
     )
     if prompt_format == "compact_en":
         return (
-            f"2D anime opening animation, high-budget cel-shaded anime art style. "
+            f"2D anime opening animation, high-budget cel-shaded anime art style, silent closed-lip performance. "
             f"Framing: {shot_text}. "
             f"<Subject 1> ({char_line}) {action} in {background}. "
             f"{light_fx}. Camera: {camera}. Global atmosphere: {theme_prompt}. "
@@ -503,24 +503,24 @@ def _format_ref2va_prompt(
 
     return (
         "subject_definitions:\n"
-        f"<Subject 1> is {char_line}.\n"
+        f"<Subject 1> is {char_line}, maintaining a silent closed-lip expression with smoothly sealed still lips throughout the entire shot.\n"
         f"<Subject 2> is {background}, rendered as a single continuous open outdoor location in vibrant high-budget 2D anime art style.\n\n"
         "summary:\n"
-        f"A 5-second 2D anime opening sequence clip ({shot_text}) featuring <Subject 1> from <Picture 1> in <Subject 2>, "
-        "strictly maintaining the character's exact hairstyle, hair length, facial features, and outfit with natural anime lighting and calm closed-lip visual performance.\n\n"
+        f"A silent 5-second 2D anime opening sequence clip ({shot_text}) featuring <Subject 1> from <Picture 1> in <Subject 2>, "
+        "strictly maintaining the character's exact hairstyle, hair length, facial features, outfit, and completely still closed lips throughout.\n\n"
         "retention_analysis:\n"
-        "<Subject 1> fully preserves the exact facial features, eye color, hairstyle, hair length, hair silhouette, body proportions, and complete outfit from <Picture 1> consistently across the entire 5-second shot.\n\n"
+        "<Subject 1> fully preserves the exact facial features, eye color, hairstyle, hair length, hair silhouette, body proportions, complete outfit, and calmly closed still mouth from <Picture 1> consistently across every frame.\n\n"
         "detailed_description:\n"
         f"[Shot 1] (0.0s-5.0s) High-budget 2D anime opening animation, clean cel-shaded anime art style, crisp lineart, vibrant natural colors. "
         f"Shot composition: {shot_text}. "
-        f"In <Subject 2>, <Subject 1> {action}. "
+        f"In <Subject 2>, <Subject 1> {action}, keeping their mouth smoothly closed and completely still throughout. "
         f"Lighting and atmosphere: {theme_prompt}; {light_fx}. "
         f"Camera movement: {camera}. "
         f"Fluid natural 24fps anime motion, consistent anatomy. {strict_rules}\n\n"
         "overall_soundscape:\n"
-        "Soft quiet natural outdoor breeze and subtle distant environmental ambience only.\n\n"
+        "Pure wordless outdoor wind and gentle distant natural scenery ambience, complete vocal silence.\n\n"
         "non_diegetic_music:\n"
-        "Quiet ambient hush."
+        "Pure wordless ambient hush."
     )
 
 

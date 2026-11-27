@@ -201,7 +201,7 @@
         0
       ],
       "conditioning": [
-        "100",
+        "50",
         0
       ]
     }
@@ -281,7 +281,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "105",
+        "20",
         1
       ]
     }
@@ -303,8 +303,8 @@
         0
       ],
       "conditioning": [
-        "110",
-        0
+        "50",
+        1
       ]
     }
   },
@@ -387,7 +387,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "115",
+        "20",
         1
       ]
     }
@@ -409,8 +409,8 @@
         0
       ],
       "conditioning": [
-        "120",
-        0
+        "50",
+        2
       ]
     }
   },
@@ -493,7 +493,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "125",
+        "20",
         1
       ]
     }
@@ -515,8 +515,8 @@
         0
       ],
       "conditioning": [
-        "130",
-        0
+        "50",
+        3
       ]
     }
   },
@@ -599,7 +599,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "135",
+        "20",
         1
       ]
     }
@@ -621,8 +621,8 @@
         0
       ],
       "conditioning": [
-        "140",
-        0
+        "50",
+        4
       ]
     }
   },
@@ -705,7 +705,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "145",
+        "20",
         1
       ]
     }
@@ -727,8 +727,8 @@
         0
       ],
       "conditioning": [
-        "150",
-        0
+        "50",
+        5
       ]
     }
   },
@@ -811,7 +811,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "155",
+        "20",
         1
       ]
     }
@@ -833,8 +833,8 @@
         0
       ],
       "conditioning": [
-        "160",
-        0
+        "50",
+        6
       ]
     }
   },
@@ -917,7 +917,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "165",
+        "20",
         1
       ]
     }
@@ -939,8 +939,8 @@
         0
       ],
       "conditioning": [
-        "170",
-        0
+        "50",
+        7
       ]
     }
   },
@@ -1023,7 +1023,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "175",
+        "20",
         1
       ]
     }
@@ -1045,8 +1045,8 @@
         0
       ],
       "conditioning": [
-        "180",
-        0
+        "50",
+        8
       ]
     }
   },
@@ -1129,7 +1129,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "185",
+        "20",
         1
       ]
     }
@@ -1151,8 +1151,8 @@
         0
       ],
       "conditioning": [
-        "190",
-        0
+        "50",
+        9
       ]
     }
   },
@@ -1235,7 +1235,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "195",
+        "20",
         1
       ]
     }
@@ -1257,8 +1257,8 @@
         0
       ],
       "conditioning": [
-        "200",
-        0
+        "50",
+        10
       ]
     }
   },
@@ -1341,7 +1341,7 @@
       "length": 124,
       "ref_image_size": "match",
       "ref_images.ref_image_0": [
-        "205",
+        "20",
         1
       ]
     }
@@ -1363,8 +1363,8 @@
         0
       ],
       "conditioning": [
-        "210",
-        0
+        "50",
+        11
       ]
     }
   },
@@ -1419,6 +1419,62 @@
       "run_tag": "anime_op_1min_video_only",
       "prev_clip_path": [
         "205",
+        0
+      ]
+    }
+  },
+  "50": {
+    "class_type": "AnimeOP_StageConditioningGate",
+    "inputs": {
+      "unload_models": true,
+      "free_cache": true,
+      "label": "After 12x TextEncode -> Before H3",
+      "cond_01": [
+        "100",
+        0
+      ],
+      "cond_02": [
+        "110",
+        0
+      ],
+      "cond_03": [
+        "120",
+        0
+      ],
+      "cond_04": [
+        "130",
+        0
+      ],
+      "cond_05": [
+        "140",
+        0
+      ],
+      "cond_06": [
+        "150",
+        0
+      ],
+      "cond_07": [
+        "160",
+        0
+      ],
+      "cond_08": [
+        "170",
+        0
+      ],
+      "cond_09": [
+        "180",
+        0
+      ],
+      "cond_10": [
+        "190",
+        0
+      ],
+      "cond_11": [
+        "200",
+        0
+      ],
+      "cond_12": [
+        "210",
         0
       ]
     }

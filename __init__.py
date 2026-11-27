@@ -694,6 +694,61 @@ class AnimeOP_PurgeMemory:
         return (audio, image, log_msg)
 
 
+class AnimeOP_StageConditioningGate:
+    """
+    全12シーンの MiniMaxH3ReferenceToVideo（Text Encoder 15GB）を先にまとめて完了させ、
+    その直後に Text Encoder をアンロードしてから 12シーン連続の H3 推論へ渡すステージ分離ゲート。
+    毎シーンの 15GB+20GB キャッシュ押し出し（SSD再読み込み）を防ぎ、I/Oと実行時間を大幅に削減する。
+    """
+
+    CATEGORY = "AnimeOP"
+    FUNCTION = "stage_and_purge"
+    RETURN_TYPES = tuple(["CONDITIONING"] * 12)
+    RETURN_NAMES = tuple([f"cond_{i:02d}" for i in range(1, 13)])
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        req = {f"cond_{i:02d}": ("CONDITIONING",) for i in range(1, 13)}
+        req["unload_models"] = ("BOOLEAN", {"default": True})
+        req["free_cache"] = ("BOOLEAN", {"default": True})
+        return {
+            "required": req,
+            "optional": {
+                "label": ("STRING", {"default": "After 12x TextEncode -> Before H3"}),
+            },
+        }
+
+    def stage_and_purge(
+        self,
+        cond_01, cond_02, cond_03, cond_04, cond_05, cond_06,
+        cond_07, cond_08, cond_09, cond_10, cond_11, cond_12,
+        unload_models=True,
+        free_cache=True,
+        label="After 12x TextEncode -> Before H3",
+    ):
+        before = _get_memory_stats_str()
+        if unload_models:
+            mm.unload_all_models()
+        if free_cache:
+            mm.soft_empty_cache(force=True)
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+            try:
+                torch.cuda.ipc_collect()
+            except Exception:
+                pass
+        after = _get_memory_stats_str()
+        print(
+            f"[AnimeOP_StageConditioningGate:{label}] BEFORE: {before} -> AFTER: {after}",
+            flush=True,
+        )
+        return (
+            cond_01, cond_02, cond_03, cond_04, cond_05, cond_06,
+            cond_07, cond_08, cond_09, cond_10, cond_11, cond_12,
+        )
+
+
 def _find_ffmpeg():
     exe = shutil.which("ffmpeg")
     if exe:
@@ -1169,6 +1224,7 @@ NODE_CLASS_MAPPINGS = {
     "AnimeOP_SeedSplit": AnimeOP_SeedSplit,
     "AnimeOP_TrimYuE2Score": AnimeOP_TrimYuE2Score,
     "AnimeOP_PurgeMemory": AnimeOP_PurgeMemory,
+    "AnimeOP_StageConditioningGate": AnimeOP_StageConditioningGate,
     "AnimeOP_SaveSceneClip": AnimeOP_SaveSceneClip,
     "AnimeOP_JoinSceneClips": AnimeOP_JoinSceneClips,
     "AnimeOP_LoadAudioPath": AnimeOP_LoadAudioPath,
@@ -1179,6 +1235,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "AnimeOP_SeedSplit": "AnimeOP · Seed Split / シード分岐",
     "AnimeOP_TrimYuE2Score": "AnimeOP · Trim YuE2 Intro / イントロ短縮",
     "AnimeOP_PurgeMemory": "AnimeOP · Purge Memory / メモリ解放",
+    "AnimeOP_StageConditioningGate": "AnimeOP · Stage Cond Gate / 一括エンコード分離",
     "AnimeOP_SaveSceneClip": "AnimeOP · Save Scene / シーン保存",
     "AnimeOP_JoinSceneClips": "AnimeOP · Join Video / 動画結合",
     "AnimeOP_LoadAudioPath": "AnimeOP · Load Audio / 音声読込",

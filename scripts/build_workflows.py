@@ -203,9 +203,16 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
         },
     }
 
-    prev_gate_image = ["20", 1]
+    gate_image_root = ["20", 1]
+    prev_gate_image = gate_image_root
     prev_clip_path = None
     clip_refs = {}
+
+    stage_gate_inputs = {
+        "unload_models": True,
+        "free_cache": True,
+        "label": "After 12x TextEncode -> Before H3",
+    }
 
     for i in range(1, 13):
         base = 100 + (i - 1) * 10
@@ -227,9 +234,11 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
                 "height": HEIGHT,
                 "length": LENGTH,
                 "ref_image_size": "match",
-                "ref_images.ref_image_0": prev_gate_image,
+                "ref_images.ref_image_0": gate_image_root,
             },
         }
+        stage_gate_inputs[f"cond_{i:02d}"] = [nid_cond, 0]
+
         p[nid_noise] = {
             "class_type": "RandomNoise",
             "inputs": {"noise_seed": ["31", i - 1]},
@@ -238,7 +247,7 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
             "class_type": "BasicGuider",
             "inputs": {
                 "model": ["44", 0],
-                "conditioning": [nid_cond, 0],
+                "conditioning": ["50", i - 1],
             },
         }
         p[nid_sampler] = {
@@ -273,6 +282,11 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
         prev_clip_path = [nid_save, 0]
         prev_gate_image = [nid_save, 1]
         clip_refs[f"clip_{i:02d}"] = [nid_save, 0]
+
+    p["50"] = {
+        "class_type": "AnimeOP_StageConditioningGate",
+        "inputs": stage_gate_inputs,
+    }
 
     join_inputs = {
         "audio": ["20", 0],
@@ -643,8 +657,26 @@ def _build_engine_subgraph():
     connect(43, 0, 44, "model", "MODEL")
     connect(44, 0, 49, "model", "MODEL")
 
-    # 12 Sequential Scenes
-    prev_gate_src = (20, 1)
+    # Step 4.5: Stage Conditioning Gate (batch all 12x TextEncode, then unload 15GB Text Encoder before H3)
+    sg_gate_inputs = [{"name": f"cond_{i:02d}", "type": "CONDITIONING", "link": None} for i in range(1, 13)]
+    sg_gate_inputs.extend([
+        {"name": "unload_models", "type": "BOOLEAN", "widget": {"name": "unload_models"}, "link": None},
+        {"name": "free_cache", "type": "BOOLEAN", "widget": {"name": "free_cache"}, "link": None},
+        {"name": "label", "type": "STRING", "shape": 7, "widget": {"name": "label"}, "link": None},
+    ])
+    sg_gate_outputs = [{"name": f"cond_{i:02d}", "type": "CONDITIONING", "links": []} for i in range(1, 13)]
+    add_node(
+        50, "AnimeOP_StageConditioningGate", [1720, 760], [340, 380],
+        title="Step 4.5: Batch 12x TextEncode & Unload TE",
+        inputs=sg_gate_inputs,
+        outputs=sg_gate_outputs,
+        widgets=[True, True, "After 12x TextEncode -> Before H3"],
+        color="#332", bgcolor="#553",
+    )
+
+    # 12 Sequential Scenes (TextEncode batched upfront -> H3 runs sequentially)
+    gate_root_src = (20, 1)
+    prev_gate_src = gate_root_src
     prev_clip_src = None
     clip_sources = []
 
@@ -742,11 +774,12 @@ def _build_engine_subgraph():
         connect(46, 0, nid_cond, "vae", "VAE")
         connect(47, 0, nid_cond, "audio_vae", "VAE")
         connect(30, i, nid_cond, "prompt", "STRING")
-        connect(prev_gate_src[0], prev_gate_src[1], nid_cond, "ref_images.ref_image_0", "IMAGE")
+        connect(gate_root_src[0], gate_root_src[1], nid_cond, "ref_images.ref_image_0", "IMAGE")
+        connect(nid_cond, 0, 50, f"cond_{i:02d}", "CONDITIONING")
 
         connect(31, i - 1, nid_noise, "noise_seed", "INT")
         connect(44, 0, nid_guider, "model", "MODEL")
-        connect(nid_cond, 0, nid_guider, "conditioning", "CONDITIONING")
+        connect(50, i - 1, nid_guider, "conditioning", "CONDITIONING")
 
         connect(nid_noise, 0, nid_sampler, "noise", "NOISE")
         connect(nid_guider, 0, nid_sampler, "guider", "GUIDER")

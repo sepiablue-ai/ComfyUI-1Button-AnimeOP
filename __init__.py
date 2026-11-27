@@ -641,8 +641,8 @@ class AnimeOP_JoinSceneClips:
     CATEGORY = "AnimeOP"
     FUNCTION = "join_and_save"
     OUTPUT_NODE = True
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("output_mp4_path",)
+    RETURN_TYPES = ("VIDEO", "STRING")
+    RETURN_NAMES = ("video", "output_mp4_path")
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -793,6 +793,12 @@ class AnimeOP_JoinSceneClips:
             f"[AnimeOP_JoinSceneClips] Final MP4 saved ({len(clips)} clips, synced={use_sync}, dur={target_total_sec:.2f}s) -> {out_mp4}",
             flush=True,
         )
+        video_obj = None
+        try:
+            from comfy_api.latest._input_impl import VideoFromFile
+            video_obj = VideoFromFile(str(out_mp4))
+        except Exception:
+            video_obj = str(out_mp4)
         return {
             "ui": {
                 "text": [f"Saved {len(clips)} scenes ({target_total_sec:.2f}s, audio-synced={use_sync}) -> {out_mp4}"],
@@ -805,7 +811,7 @@ class AnimeOP_JoinSceneClips:
                     }
                 ],
             },
-            "result": (str(out_mp4),),
+            "result": (video_obj, str(out_mp4)),
         }
 
 

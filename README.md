@@ -55,7 +55,7 @@
 cd ComfyUI/custom_nodes
 
 # 1. 本パック（補助ノード + ワークフロー + サンプル画像）
-git clone https://github.com/YOUR_USERNAME/ComfyUI-1Button-AnimeOP.git
+git clone https://github.com/sepiablue-ai/ComfyUI-1Button-AnimeOP.git
 
 # 2. 音楽生成（YuE2）
 git clone https://github.com/filliptm/ComfyUI-FL-YuE2.git
@@ -71,6 +71,7 @@ git clone https://github.com/kijai/ComfyUI-KJNodes.git
 
 ```bash
 python -m pip install -r ComfyUI-FL-YuE2/requirements.txt
+python -m pip install -r ComfyUI-KJNodes/requirements.txt
 python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 ```
 
@@ -168,7 +169,7 @@ Inside `ComfyUI/custom_nodes/` (requires `ComfyUI v0.45.0+`, BF16-capable NVIDIA
 cd ComfyUI/custom_nodes
 
 # 1. This pack (custom nodes + workflows + example character)
-git clone https://github.com/YOUR_USERNAME/ComfyUI-1Button-AnimeOP.git
+git clone https://github.com/sepiablue-ai/ComfyUI-1Button-AnimeOP.git
 
 # 2. Music generation (YuE2)
 git clone https://github.com/filliptm/ComfyUI-FL-YuE2.git
@@ -184,6 +185,7 @@ Install Python dependencies into ComfyUI's environment and restart ComfyUI:
 
 ```bash
 python -m pip install -r ComfyUI-FL-YuE2/requirements.txt
+python -m pip install -r ComfyUI-KJNodes/requirements.txt
 python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 ```
 

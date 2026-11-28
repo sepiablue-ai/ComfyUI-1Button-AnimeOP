@@ -6,7 +6,7 @@ license = { file = "LICENSE" }
 dependencies = ["soundfile"]
 
 [project.urls]
-Repository = "https://github.com/YOUR_USERNAME/ComfyUI-1Button-AnimeOP"
+Repository = "https://github.com/sepiablue-ai/ComfyUI-1Button-AnimeOP"
 
 [tool.comfy]
 PublisherId = ""

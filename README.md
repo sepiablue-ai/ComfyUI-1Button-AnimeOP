@@ -25,7 +25,8 @@
 
 > **シードのデフォルト動作について:**
 > ワークフローの `2. Global Seed / 全体シード` は初期状態で **`randomize`** になっているため、そのまま Queue Prompt を押すと **毎回ランダムな世界観・カット割り・楽曲** が生成されます。
-> 上のデモ動画と同じ結果を再現したい場合は、シード値 **`618429`**・`control_after_generate` を **`fixed`** に設定して実行してください。
+> 上のデモ動画に近い結果を得たい場合は、シード値 **`618429`**・`control_after_generate` を **`fixed`** に設定して実行してください。
+> シードを固定すると、テーマ・背景・アクション・カット割りなどのプロンプトの組み合わせは必ず同じになります。一方、楽曲と映像の生成結果は GPU・ドライバ・PyTorch・ComfyUI・各モデルのバージョンによって変わることがあり、完全に同じ動画になるとは限りません（同じ環境ならほぼ再現できます）。
 > また、初回起動時に同梱の `assets/example_character.webp` が `ComfyUI/input/example_character.webp` へ自動配置されるため、受け取ってそのまま実行するだけで動作します。
 
 ---
@@ -40,6 +41,7 @@
   - **Step 5 (`AnimeOP_JoinSceneClips`):** 楽曲が 60 秒未満で自然完結（EOS）した場合は 12 シーンを `曲尺 ÷ 12` 秒へ均等トリムして音と映像を完全同時終了させ、60 秒上限到達時は 1.5 秒の自然なフェードアウトで収めます。
 - **完全汎用・口パク抑止プロンプト:** 性別・衣装・髪型バイアスや否定表現を使わず、肯定表現のみで参照画像の一貫性と自然な閉口表現を維持します。
 - **12GB VRAM 動作検証済み:** Windows 11 / NVIDIA GeForce RTX 4070 (12GB VRAM・GPU 0 単体) / 48GB RAM 環境で 1 ボタン完走 **約 14.4 分** を確認済みです。
+- **推奨システム RAM: 48GB 以上:** 上記環境で 3 回連続生成したときの ComfyUI プロセスのメモリは、確保量（Private）が最大約 40GB、物理メモリ上（RSS）が約 28.6GB、空き RAM の最小値は約 8.3GB でした。2 回目以降も RSS は約 28GB で頭打ちになり、連続生成しても増え続けないことを確認しています。1 回の生成中にメモリが段々増えるのは、ComfyUI が 12 シーン分の動画フレームとモデルをキャッシュとして保持するためで、次の生成開始時に入れ替わります。32GB 以下の環境は未検証です（スワップで大幅に遅くなる可能性があります）。
 
 ---
 
@@ -94,7 +96,7 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 1. ComfyUI の画面に **`workflows/anime_op_1min_ref2va.json`** をドラッグ＆ドロップします。
 2. キャンバス左側の **「1. Inputs / 入力」** で確認・編集します（初期設定のままでもすぐ試せます）：
    - **1. Character Image / キャラ画像:** 既定で同梱の `example_character.webp` がセットされています。お好みの 2D アニメキャラ画像に差し替え可能です。
-   - **2. Global Seed / 全体シード:** 既定は **`randomize`**。デモ動画を再現する場合は **`618429` / `fixed`** に変更します。
+   - **2. Global Seed / 全体シード:** 既定は **`randomize`**。デモ動画に近い結果を得る場合は **`618429` / `fixed`** に変更します（環境によって細部は変わることがあります）。
    - **3. Lyrics / 歌詞:** 50〜60 秒で綺麗に収まる 3 セクション（`[Verse]` 2 行 + `[Chorus]` 2 行 + `[Outro]` 1 行）が目安です。
    - **4. Music Style / 楽曲スタイル:** ジャンル・ボーカル・テンポ等の英語スタイル指定。
 3. **Queue Prompt** を 1 回押すと自動完走し、`ComfyUI/output/AnimeOP/` に完成 MP4 が保存されます。
@@ -136,7 +138,8 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 > **Seed Behavior & Zero-Setup Default:**
 > By default, `2. Global Seed / 全体シード` is set to **`randomize`** so every Queue Prompt generates a fresh world theme, camera/action sequence, and song.
-> To reproduce the exact demo video above, set the seed to **`618429`** and switch `control_after_generate` to **`fixed`**.
+> To get a result close to the demo video above, set the seed to **`618429`** and switch `control_after_generate` to **`fixed`**.
+> A fixed seed always yields the same prompt combination (theme, backgrounds, actions, shot order), but the generated music and video may differ depending on your GPU, driver, PyTorch, ComfyUI, and model versions, so a bit-identical result is not guaranteed (the same environment should reproduce it closely).
 > On first ComfyUI startup, `assets/example_character.webp` is automatically copied into `ComfyUI/input/example_character.webp` (without overwriting existing files), so the workflow runs out of the box.
 
 ---
@@ -151,6 +154,7 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
   - **Step 5 (`AnimeOP_JoinSceneClips`):** Evenly trims all 12 clips to match the exact song duration when YuE2 finishes naturally under 60s, or applies a clean 1.5s fade-out at 60s.
 - **Universal Affirmative Prompting:** Zero gender/outfit/hairstyle bias and zero negative phrasing, maintaining consistent character identity and silent closed-lip expressions across all 12 scenes.
 - **Verified on 12GB VRAM:** Runs end-to-end in **~14.4 minutes** on Windows 11 / NVIDIA GeForce RTX 4070 (12GB VRAM, single GPU) / 48GB RAM.
+- **Recommended system RAM: 48GB or more:** Over 3 consecutive runs on the setup above, the ComfyUI process peaked at ~40GB committed (Private) and ~28.6GB resident (RSS), with a minimum of ~8.3GB system RAM left free. RSS plateaued at ~28GB from the 2nd run onward, so memory does not keep growing across runs. Memory rising during a single run is expected: ComfyUI caches the decoded frames of all 12 scenes plus the models, and swaps them out when the next run starts. Systems with 32GB or less are untested (swapping may slow generation significantly).
 
 ---
 
@@ -204,7 +208,7 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 1. Drag and drop **`workflows/anime_op_1min_ref2va.json`** into ComfyUI.
 2. Review or customize the **1. Inputs / 入力** group on the left:
    - **1. Character Image:** Defaults to `example_character.webp` (auto-staged from `assets/`). Replace with any 2D anime character image.
-   - **2. Global Seed:** Defaults to **`randomize`**. Set to **`618429`** + **`fixed`** to reproduce the demo video.
+   - **2. Global Seed:** Defaults to **`randomize`**. Set to **`618429`** + **`fixed`** to get a result close to the demo video (details may vary by environment).
    - **3. Lyrics:** 3-section structure (`[Verse]` 2 lines + `[Chorus]` 2 lines + `[Outro]` 1 line) fits cleanly inside 50–60 seconds.
    - **4. Music Style:** English style tags (genre, vocal, BPM, instrumentation).
 3. Click **Queue Prompt**. The finished MP4 is saved to `ComfyUI/output/AnimeOP/`.

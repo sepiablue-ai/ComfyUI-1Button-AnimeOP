@@ -1064,6 +1064,38 @@ class AnimeOP_LoadAudioPath:
         return ({"waveform": tensor, "sample_rate": int(sr)},)
 
 
+class AnimeOP_GlobalSeed:
+    """
+    非負整数のみを出力する全体シードノード。
+    ComfyUI標準の PrimitiveInt は min が負値のため randomize でマイナスが出ることがあるが、
+    本ノードは min=0, max=0x1FFFFFFFFFFFFF (JS安全整数上限) を固定してマイナスシードを完全に防ぐ。
+    """
+
+    CATEGORY = "AnimeOP"
+    FUNCTION = "get_seed"
+    RETURN_TYPES = ("INT",)
+    RETURN_NAMES = ("seed",)
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "seed": (
+                    "INT",
+                    {
+                        "default": 618429,
+                        "min": 0,
+                        "max": 0x1FFFFFFFFFFFFF,
+                        "control_after_generate": True,
+                    },
+                ),
+            }
+        }
+
+    def get_seed(self, seed):
+        return (max(0, int(seed)),)
+
+
 class AnimeOP_SeedSplit:
     CATEGORY = "AnimeOP"
     FUNCTION = "split"
@@ -1324,6 +1356,7 @@ class AnimeOP_TrimYuE2Score:
 
 
 NODE_CLASS_MAPPINGS = {
+    "AnimeOP_GlobalSeed": AnimeOP_GlobalSeed,
     "AnimeOP_PromptGacha": AnimeOP_PromptGacha,
     "AnimeOP_SeedSplit": AnimeOP_SeedSplit,
     "AnimeOP_TrimYuE2Score": AnimeOP_TrimYuE2Score,
@@ -1335,6 +1368,7 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
+    "AnimeOP_GlobalSeed": "AnimeOP · Global Seed / 全体シード",
     "AnimeOP_PromptGacha": "AnimeOP · Prompt Gacha / プロンプトガチャ",
     "AnimeOP_SeedSplit": "AnimeOP · Seed Split / シード分岐",
     "AnimeOP_TrimYuE2Score": "AnimeOP · Trim YuE2 Intro / イントロ短縮",

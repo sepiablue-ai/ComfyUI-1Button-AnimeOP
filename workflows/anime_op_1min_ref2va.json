@@ -63,7 +63,7 @@
     },
     {
       "id": 2,
-      "type": "PrimitiveInt",
+      "type": "AnimeOP_GlobalSeed",
       "pos": [
         40,
         560
@@ -78,17 +78,17 @@
       "title": "2. Global Seed / 全体シード",
       "inputs": [
         {
-          "name": "value",
+          "name": "seed",
           "type": "INT",
           "widget": {
-            "name": "value"
+            "name": "seed"
           },
           "link": null
         }
       ],
       "outputs": [
         {
-          "name": "INT",
+          "name": "seed",
           "type": "INT",
           "links": [
             2
@@ -96,7 +96,7 @@
         }
       ],
       "properties": {
-        "Node name for S&R": "PrimitiveInt"
+        "Node name for S&R": "AnimeOP_GlobalSeed"
       },
       "widgets_values": [
         618429,

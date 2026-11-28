@@ -37,7 +37,7 @@ def build_api_workflow(include_yue2: bool, audio_path: str = "", run_tag: str = 
     p = {}
 
     p["1"] = {"class_type": "LoadImage", "inputs": {"image": DEFAULT_IMAGE}}
-    p["2"] = {"class_type": "PrimitiveInt", "inputs": {"value": DEFAULT_SEED}}
+    p["2"] = {"class_type": "AnimeOP_GlobalSeed", "inputs": {"seed": DEFAULT_SEED}}
     p["3"] = {"class_type": "PrimitiveStringMultiline", "inputs": {"value": DEFAULT_LYRICS}}
     p["4"] = {"class_type": "PrimitiveStringMultiline", "inputs": {"value": DEFAULT_STYLE}}
 
@@ -889,7 +889,7 @@ def build_ui_workflow():
         },
         {
             "id": 2,
-            "type": "PrimitiveInt",
+            "type": "AnimeOP_GlobalSeed",
             "pos": [40, 560],
             "size": [400, 106],
             "flags": {},
@@ -897,12 +897,12 @@ def build_ui_workflow():
             "mode": 0,
             "title": "2. Global Seed / 全体シード",
             "inputs": [
-                {"name": "value", "type": "INT", "widget": {"name": "value"}, "link": None},
+                {"name": "seed", "type": "INT", "widget": {"name": "seed"}, "link": None},
             ],
             "outputs": [
-                {"name": "INT", "type": "INT", "links": [2]},
+                {"name": "seed", "type": "INT", "links": [2]},
             ],
-            "properties": {"Node name for S&R": "PrimitiveInt"},
+            "properties": {"Node name for S&R": "AnimeOP_GlobalSeed"},
             "widgets_values": [DEFAULT_SEED, "randomize"],
             "color": "#2a363b",
             "bgcolor": "#3f5159",

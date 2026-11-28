@@ -6,9 +6,9 @@
     }
   },
   "2": {
-    "class_type": "PrimitiveInt",
+    "class_type": "AnimeOP_GlobalSeed",
     "inputs": {
-      "value": 618429
+      "seed": 618429
     }
   },
   "3": {

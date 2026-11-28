@@ -17,7 +17,7 @@ import folder_paths
 # 2層構造「掛け算ガチャ」データ定義（v5：超多彩・16世界観 × 32背景 × 48シチュエーション）
 # - 層1: 全体テーマ・世界観（16種）
 # - 層2: 5軸独立掛け算ガチャ
-#   ① 視覚的に別物のアクション（静16 / 中16 / 強16 = 計48種、走り系は12シーン中最大2回制限）
+#   ① 視覚的に別物のアクション（静15 / 中16 / 強16 = 計47種、走り系は12シーン中最大2回制限）
 #   ② 多彩な屋外ロケーション（32種、重複なし抽選）
 #   ③ 構図・ショットサイズ（12種の独立ガチャ軸、重複なし抽選）
 #   ④ 自然な光・雰囲気演出（10種）
@@ -290,7 +290,7 @@ CAMERA_STATIONARY = [
     "steady calm tripod-like framing with subtle breathing drift while the character stays firmly planted",
 ]
 
-# 強度別アクション（計48種：視覚的に明確に異なるシチュエーション中心）
+# 強度別アクション（計47種：視覚的に明確に異なるシチュエーション中心）
 # 各タプル: (action_text, is_moving, is_running)
 ACTIONS_QUIET = [
     ("sits peacefully on a wooden park bench, gently closing a hardcover book on their lap and looking up at the wide sky with a calm closed-lip expression", False, False),
@@ -305,7 +305,6 @@ ACTIONS_QUIET = [
     ("sits calmly on a grassy hillside with knees tucked loosely, watching fluffy clouds drift across the vast sky", False, False),
     ("stands tall in the center of the open plaza, lifting their chin gracefully toward the sky with serene eyes and gently closed lips", False, False),
     ("places one hand gently over their chest in quiet resolve while gazing steadily forward with closed lips", False, False),
-    ("raises both hands slightly to frame the distant scenery as if taking a mental photograph, with a faint closed-lip smile", False, False),
     ("stands calmly at the sunlit shoreline watching gentle waves roll onto the sand in quiet contemplation", False, False),
     ("holds a clear umbrella rested lightly over one shoulder while standing calmly and gazing up at the sky", False, False),
     ("stands tall with both feet firmly planted in an iconic serene key-visual stance looking steadily toward the viewer with closed lips", False, False),

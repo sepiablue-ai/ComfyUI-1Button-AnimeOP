@@ -81,7 +81,6 @@ Edit this Markdown file (add/remove `- ` bullet lines) and run Queue Prompt — 
 - stay | sits calmly on a grassy hillside with knees tucked loosely, watching fluffy clouds drift across the vast sky
 - stay | stands tall in the center of the open plaza, lifting their chin gracefully toward the sky with serene eyes and gently closed lips
 - stay | places one hand gently over their chest in quiet resolve while gazing steadily forward with closed lips
-- stay | raises both hands slightly to frame the distant scenery as if taking a mental photograph, with a faint closed-lip smile
 - stay | stands calmly at the sunlit shoreline watching gentle waves roll onto the sand in quiet contemplation
 - stay | holds a clear umbrella rested lightly over one shoulder while standing calmly and gazing up at the sky
 - stay | stands tall with both feet firmly planted in an iconic serene key-visual stance looking steadily toward the viewer with closed lips

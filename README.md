@@ -36,7 +36,7 @@
 - **1 ボタン完全自動生成（ローカル LLM 不使用・サブグラフ 7 ノード UI）:**
   - **Step 1 (YuE2 + `AnimeOP_TrimYuE2Score`):** 歌詞とスタイルから楽曲を生成し、ABC 楽譜のイントロを最大 2 小節・総尺を BPM 連動（目標 57 秒以内）へ自動調整して 2〜4 秒以内の即歌い出し＆自然な完結を実現します。
   - **Step 2 (`AnimeOP_PurgeMemory`):** YuE2 モデルを強制アンロード＆GC し、VRAM を解放してから動画モデルへ移行します。
-  - **Step 3 (`AnimeOP_PromptGacha` + `gacha_presets.md`):** 16 世界観テーマ × 32 屋外ロケーション × 48 アクション（走り上限 2 回）× 12 独立構図 × 10 自然光 × カメラワークから 12 シーンを自動構築します。
+  - **Step 3 (`AnimeOP_PromptGacha` + `gacha_presets.md`):** 16 世界観テーマ × 32 屋外ロケーション × 47 アクション（走り上限 2 回）× 12 独立構図 × 10 自然光 × カメラワークから 12 シーンを自動構築します。
   - **Step 4 (`AnimeOP_StageConditioningGate` + MiniMax H3 Ref2VA + `pi-H3` 2-step DWD):** 全 12 シーンの Text Encode を先に一括完了してから 15GB Text Encoder を解放し、H3 本体で 5 秒 × 12 シーンを連続生成します（モデル再読み込みの SSD アクセスを削減）。
   - **Step 5 (`AnimeOP_JoinSceneClips`):** 楽曲が 60 秒未満で自然完結（EOS）した場合は 12 シーンを `曲尺 ÷ 12` 秒へ均等トリムして音と映像を完全同時終了させ、60 秒上限到達時は 1.5 秒の自然なフェードアウトで収めます。
 - **完全汎用・口パク抑止プロンプト:** 性別・衣装・髪型バイアスや否定表現を使わず、肯定表現のみで参照画像の一貫性と自然な閉口表現を維持します。
@@ -150,7 +150,7 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 - **True 1-Button Pipeline (Clean 7-Node Subgraph UI, No Local LLM):**
   - **Step 1 (YuE2 + `AnimeOP_TrimYuE2Score`):** Generates 48kHz stereo vocals & music, deterministically trimming the ABC score intro to at most 2 bars and capping total bars to fit ~57s based on BPM so vocals start within 2–4 seconds and finish cleanly within 60 seconds.
   - **Step 2 (`AnimeOP_PurgeMemory`):** Unloads YuE2 models and purges VRAM/RAM before video generation starts.
-  - **Step 3 (`AnimeOP_PromptGacha` + `gacha_presets.md`):** Builds 12 distinct scenes from 16 world themes × 32 outdoor locations × 48 actions (max 2 running scenes) × 12 shot compositions × 10 lighting styles × camera moves.
+  - **Step 3 (`AnimeOP_PromptGacha` + `gacha_presets.md`):** Builds 12 distinct scenes from 16 world themes × 32 outdoor locations × 47 actions (max 2 running scenes) × 12 shot compositions × 10 lighting styles × camera moves.
   - **Step 4 (`AnimeOP_StageConditioningGate` + MiniMax H3 Ref2VA + `pi-H3` 2-step DWD):** Batches all 12 Text Encode passes first, unloads the 15GB Text Encoder, and then renders all 12 scenes sequentially with H3 (reducing repeated model reads and RAM pressure).
   - **Step 5 (`AnimeOP_JoinSceneClips`):** Evenly trims all 12 clips to match the exact song duration when YuE2 finishes naturally under 60s, or applies a clean 1.5s fade-out at 60s.
 - **Universal Affirmative Prompting:** Zero gender/outfit/hairstyle bias and zero negative phrasing, maintaining consistent character identity and silent closed-lip expressions across all 12 scenes.

@@ -92,6 +92,8 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 ### 使い方（1 ボタン実行）
 
+<img src="assets/workflow_ui.webp" width="900" alt="ワークフローの画面" />
+
 1. ComfyUI の画面に **`workflows/anime_op_1min_ref2va.json`** をドラッグ＆ドロップします（ComfyUI の「テンプレート」一覧の `ComfyUI-1Button-AnimeOP` からも開けます）。
 2. キャンバス左側の **「1. Inputs / 入力」** で確認・編集します（初期設定のままでもすぐ試せます）：
    - **1. Character Image / キャラ画像:** 既定で同梱の `example_character.webp` がセットされています。お好みの 2D アニメキャラ画像に差し替え可能です。
@@ -99,6 +101,47 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
    - **3. Lyrics / 歌詞:** 50〜60 秒で綺麗に収まる 3 セクション（`[Verse]` 2 行 + `[Chorus]` 2 行 + `[Outro]` 1 行）が目安です。
    - **4. Music Style / 楽曲スタイル:** ジャンル・ボーカル・テンポ等の英語スタイル指定。BPM や長調／短調は目安で、そのとおりになるとは限りません（例: `160 BPM, major key` と書いても 85 BPM・短調になったことがあります）。
 3. **Queue Prompt**（新しい UI では「実行する」/ **Run**）を 1 回押すと自動完走し、`ComfyUI/output/AnimeOP/` に完成 MP4 が保存されます。
+
+### 楽曲スタイル（曲調）の書き方のコツ
+
+YuE2 の楽曲スタイルは、英語の短い語句をカンマで区切って並べます。YuE2 ノードの説明では、**ジャンル・楽器・言語・ボーカル・ムード・テンポ**を書くよう案内されています。
+
+```
+Japanese anime pop-rock, short TV-size anime opening song, immediate vocal entry from bar 1,
+clear bright female vocal, energetic and emotional, 176 BPM, major key,
+punchy live drums, crunchy melodic twin electric guitars, sparkling synth arpeggios, driving bassline,
+compact upbeat verse, soaring anthemic chorus, tight crisp resolved ending.
+```
+
+- **先頭にジャンルと言語:** 日本語の歌詞なら `Japanese ...` から始めます。
+- **ボーカル:** 声の性別と質感（`clear bright female vocal` など）。
+- **ムードと楽器:** 曲の印象と、使う楽器を 3〜5 個。和風なら `shamisen, koto, shakuhachi, taiko`、ファンタジーなら `sweeping strings, brass fanfare, harp` のように、楽器を変えると曲調がはっきり変わります。
+- **曲の構成:** 既定のスタイルには `short TV-size`・`immediate vocal entry from bar 1`・`compact verse`・`resolved ending` を入れています。前奏は `AnimeOP_TrimYuE2Score` が最大 2 小節に自動で短縮するので、これらの語句がなくても尺は収まります（語句ごとの効果は個別に検証していません）。
+- **BPM と長調／短調は目安:** 書いた値どおりになるとは限りません（例: `160 BPM, major key` が 85 BPM・短調になったことがあります）。
+
+#### 対話 AI に歌詞と曲調を作ってもらう場合
+
+スタイルは手で書いても短いので、上の例を書き換えるだけで十分です。テーマだけ決めて歌詞と曲調をまとめて作りたいときは、ChatGPT などの対話 AI に次のプロンプトを渡すと、このワークフローにそのまま貼れる形で返ってきます。
+
+```
+アニメのオープニング曲を1分以内で作ります。テーマは「（ここにテーマ）」です。
+次の2つを出力してください。
+
+1. 歌詞（日本語）: 次の形式を守ってください。各行は全角15文字前後。
+[Verse]
+（2行）
+
+[Chorus]
+（2行）
+
+[Outro]
+（1行）
+
+2. 楽曲スタイル（英語・1段落・カンマ区切り）: 次の順に書いてください。
+ジャンルと「Japanese」、"short TV-size anime opening song, immediate vocal entry from bar 1"、
+ボーカルの性別と声質、ムード、BPM（140〜180）、major key または minor key、
+楽器を3〜5個、"compact verse, soaring chorus, resolved ending"
+```
 
 ### シーン・背景・テーマのカスタマイズ (`gacha_presets.md`)
 
@@ -208,6 +251,8 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 ### Usage
 
+<img src="assets/workflow_ui.webp" width="900" alt="Workflow screen" />
+
 1. Drag and drop **`workflows/anime_op_1min_ref2va.json`** into ComfyUI (it is also listed under `ComfyUI-1Button-AnimeOP` in ComfyUI's Templates browser).
 2. Review or customize the **1. Inputs / 入力** group on the left:
    - **1. Character Image:** Defaults to `example_character.webp` (auto-staged from `assets/`). Replace with any 2D anime character image.
@@ -215,6 +260,47 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
    - **3. Lyrics:** 3-section structure (`[Verse]` 2 lines + `[Chorus]` 2 lines + `[Outro]` 1 line) fits cleanly inside 50–60 seconds.
    - **4. Music Style:** English style tags (genre, vocal, BPM, instrumentation). BPM and major/minor key are hints, not guarantees (e.g. `160 BPM, major key` once produced 85 BPM in a minor key).
 3. Click **Queue Prompt** (**Run** in the newer UI). The finished MP4 is saved to `ComfyUI/output/AnimeOP/`.
+
+### Tips for Writing the Music Style
+
+The YuE2 music style is a list of short English phrases separated by commas. The YuE2 node documentation recommends describing **genre, instruments, language, vocal character, mood, and tempo**.
+
+```
+Japanese anime pop-rock, short TV-size anime opening song, immediate vocal entry from bar 1,
+clear bright female vocal, energetic and emotional, 176 BPM, major key,
+punchy live drums, crunchy melodic twin electric guitars, sparkling synth arpeggios, driving bassline,
+compact upbeat verse, soaring anthemic chorus, tight crisp resolved ending.
+```
+
+- **Genre and language first:** Start with `Japanese ...` for Japanese lyrics.
+- **Vocal:** Gender and timbre (e.g. `clear bright female vocal`).
+- **Mood and instruments:** The overall feel plus 3–5 instruments. Changing the instruments changes the style clearly, e.g. `shamisen, koto, shakuhachi, taiko` for Japanese traditional pop or `sweeping strings, brass fanfare, harp` for orchestral fantasy.
+- **Song structure:** The default style includes `short TV-size`, `immediate vocal entry from bar 1`, `compact verse`, and `resolved ending`. `AnimeOP_TrimYuE2Score` automatically shortens the intro to at most 2 bars, so the length still fits without these phrases (the effect of each phrase has not been tested individually).
+- **BPM and major/minor are hints:** The result may differ from the values you write (e.g. `160 BPM, major key` once produced 85 BPM in a minor key).
+
+#### Using a chat AI to write lyrics and style
+
+The style is short enough to write by hand by editing the example above. If you only want to choose a theme and get both lyrics and style at once, give the following prompt to a chat AI such as ChatGPT. It returns text you can paste directly into this workflow.
+
+```
+I am making an anime opening song that is under one minute long. The theme is "(your theme here)".
+Output the following two items.
+
+1. Lyrics (Japanese), in exactly this format, about 15 Japanese characters per line:
+[Verse]
+(2 lines)
+
+[Chorus]
+(2 lines)
+
+[Outro]
+(1 line)
+
+2. Music style (English, one paragraph, comma-separated), in this order:
+genre with "Japanese", "short TV-size anime opening song, immediate vocal entry from bar 1",
+vocal gender and timbre, mood, BPM (140-180), major key or minor key,
+3-5 instruments, "compact verse, soaring chorus, resolved ending"
+```
 
 ### Customizing Themes, Locations & Actions (`gacha_presets.md`)
 

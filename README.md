@@ -10,14 +10,7 @@
 
 ### デモ動画 / Demo Video
 
-<!-- ======================================================================= -->
-<!-- [動画差し込み位置 / INSERT DEMO VIDEO HERE]                              -->
-<!-- GitHub の README 編集画面に完成 MP4 をドラッグ＆ドロップすると              -->
-<!-- https://github.com/user-attachments/assets/... の URL が自動生成されます。 -->
-<!-- 生成された URL をこの直下に 1 行で貼り付けてください。                      -->
-<!-- ======================================================================= -->
-
-*(Demo video placeholder — GitHub 上で MP4 をドラッグ＆ドロップしてここに貼り付け)*
+https://github.com/user-attachments/assets/b21ecd22-4410-408d-8b75-c46b2d9090b6
 
 | 入力キャラクター画像 (`assets/example_character.webp`) | デモ動画の再現設定 |
 | :---: | :--- |
@@ -134,14 +127,7 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 ### Demo Video
 
-<!-- ======================================================================= -->
-<!-- [INSERT DEMO VIDEO HERE]                                                -->
-<!-- Drag and drop the rendered MP4 into the GitHub README editor to upload  -->
-<!-- it, then paste the generated https://github.com/user-attachments/...    -->
-<!-- URL on the line below.                                                  -->
-<!-- ======================================================================= -->
-
-*(Demo video placeholder — upload the MP4 via GitHub's README editor and paste the URL here)*
+https://github.com/user-attachments/assets/b21ecd22-4410-408d-8b75-c46b2d9090b6
 
 | Default Input Character (`assets/example_character.webp`) | Reproducing the Demo Video |
 | :---: | :--- |

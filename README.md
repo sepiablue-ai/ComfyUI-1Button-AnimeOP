@@ -161,6 +161,8 @@ compact upbeat verse, soaring anthemic chorus, tight crisp resolved ending.
 
 - 本リポジトリのソースコードとワークフロー JSON は **MIT License** です。
 - 外部モデル（YuE2: CC BY-NC 4.0、MiniMax H3、pi-H3 など）と必須カスタムノードは、それぞれのライセンスに従います。
+- YuE2 の重みは CC BY-NC 4.0 ですが、公式の [MODEL_LICENSE](https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE) で、個人として活動するユーザー・クリエイター・ミュージシャンには、生成物の公開・販売・収益化を無料で認める追加の許諾があります（違法・有害・人をだます用途は禁止）。企業が商用で使う場合は、YuE2 の開発元に別途ライセンスを相談する必要があります。ComfyUI-FL-YuE2 に同梱の MODEL_LICENSE にはこの追加の許諾が載っていないので、公式の最新版を確認してください。
+- MiniMax H3・pi-H3 など他のモデルの利用条件は、それぞれの配布元で確認してください。
 
 ---
 
@@ -320,3 +322,5 @@ Edit **`gacha_presets.md`** in any text editor to add or modify `- ` bullet item
 
 - Source code and workflow JSON files in this repository are licensed under the **MIT License**.
 - Third-party models (YuE2: CC BY-NC 4.0, MiniMax H3, pi-H3, etc.) and required custom nodes remain subject to their respective licenses.
+- The YuE2 weights are CC BY-NC 4.0, but the official [MODEL_LICENSE](https://github.com/multimodal-art-projection/YuE/blob/main/MODEL_LICENSE) adds a permission for personal users, content creators and musicians acting in an individual capacity to publish, sell and otherwise monetize generated outputs free of charge (illegal, harmful or deceptive use is prohibited). Commercial use by companies requires a separate license from the YuE2 authors. The MODEL_LICENSE bundled with ComfyUI-FL-YuE2 does not include this added permission, so check the latest official version.
+- Check the terms of other models such as MiniMax H3 and pi-H3 with their respective publishers.

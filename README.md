@@ -78,6 +78,9 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 > **12GB VRAM 環境の推奨起動オプション:**
 > ComfyUI 起動時に `--disable-pinned-memory` を付けると、モデル載せ替え時のシステム RAM 圧迫を抑えられます。
 
+> **導入確認済み:** 新規の ComfyUI `v0.46.4` 環境に上記の手順だけで導入し、1 ボタン生成が完走することを確認しています。
+> 起動ログに KJNodes の `PatchTritonVAE requires triton` というエラーが出ることがありますが、本ワークフローでは使わないノードなので無視して問題ありません。
+
 #### 2. 必要モデルの配置
 
 | 種別 | ファイル名 / ディレクトリ | 配置先 (`ComfyUI/models/...`) | 入手先 |
@@ -90,17 +93,19 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 | **Video VAE** | `minimax_h3_video_vae_int8_convrot.safetensors` | `models/vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 | **Audio VAE** | `minimax_h3_audio_vae_fp32.safetensors` | `models/vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 
+> YuE2 のモデルは初回実行時に `models/yue2/` へ自動ダウンロードされます（合計 約 7.3GB）。初回だけ、その分だけ時間が長くなります。
+
 ---
 
 ### 使い方（1 ボタン実行）
 
-1. ComfyUI の画面に **`workflows/anime_op_1min_ref2va.json`** をドラッグ＆ドロップします。
+1. ComfyUI の画面に **`workflows/anime_op_1min_ref2va.json`** をドラッグ＆ドロップします（ComfyUI の「テンプレート」一覧の `ComfyUI-1Button-AnimeOP` からも開けます）。
 2. キャンバス左側の **「1. Inputs / 入力」** で確認・編集します（初期設定のままでもすぐ試せます）：
    - **1. Character Image / キャラ画像:** 既定で同梱の `example_character.webp` がセットされています。お好みの 2D アニメキャラ画像に差し替え可能です。
    - **2. Global Seed / 全体シード:** 既定は **`randomize`**。デモ動画に近い結果を得る場合は **`618429` / `fixed`** に変更します（環境によって細部は変わることがあります）。
    - **3. Lyrics / 歌詞:** 50〜60 秒で綺麗に収まる 3 セクション（`[Verse]` 2 行 + `[Chorus]` 2 行 + `[Outro]` 1 行）が目安です。
-   - **4. Music Style / 楽曲スタイル:** ジャンル・ボーカル・テンポ等の英語スタイル指定。
-3. **Queue Prompt** を 1 回押すと自動完走し、`ComfyUI/output/AnimeOP/` に完成 MP4 が保存されます。
+   - **4. Music Style / 楽曲スタイル:** ジャンル・ボーカル・テンポ等の英語スタイル指定。BPM や長調／短調は目安で、そのとおりになるとは限りません（例: `160 BPM, major key` と書いても 85 BPM・短調になったことがあります）。
+3. **Queue Prompt**（新しい UI では「実行する」/ **Run**）を 1 回押すと自動完走し、`ComfyUI/output/AnimeOP/` に完成 MP4 が保存されます。
 
 ### シーン・背景・テーマのカスタマイズ (`gacha_presets.md`)
 
@@ -114,7 +119,12 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
   - `01_yue2_music_only.api.json` — YuE2 音楽生成のみ単体テスト用
   - `02_video_only_12scenes.api.json` — 既存楽曲ファイルを使って動画 12 シーンのみ生成する調整用
 - **カスタムノード (`__init__.py`):**
-  - `AnimeOP_PromptGacha` / `AnimeOP_SeedSplit` / `AnimeOP_TrimYuE2Score` / `AnimeOP_PurgeMemory` / `AnimeOP_StageConditioningGate` / `AnimeOP_SaveSceneClip` / `AnimeOP_JoinSceneClips` / `AnimeOP_LoadAudioPath`
+  - `AnimeOP_GlobalSeed` / `AnimeOP_PromptGacha` / `AnimeOP_SeedSplit` / `AnimeOP_TrimYuE2Score` / `AnimeOP_PurgeMemory` / `AnimeOP_StageConditioningGate` / `AnimeOP_SaveSceneClip` / `AnimeOP_JoinSceneClips` / `AnimeOP_LoadAudioPath`
+
+### ライセンス
+
+- 本リポジトリのソースコードとワークフロー JSON は **MIT License** です。
+- 外部モデル（YuE2: CC BY-NC 4.0、MiniMax H3、pi-H3 など）と必須カスタムノードは、それぞれのライセンスに従います。
 
 ---
 
@@ -191,6 +201,9 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 
 > **Tip for 12GB VRAM GPUs:** Launch ComfyUI with `--disable-pinned-memory` to reduce system RAM pressure during model offloading.
 
+> **Install verified:** A fresh ComfyUI `v0.46.4` installation following only the steps above completes the 1-button generation.
+> KJNodes may log `PatchTritonVAE requires triton` at startup. That node is not used by this workflow, so the message can be ignored.
+
 #### 2. Download Required Models
 
 | Type | File / Folder | Destination (`ComfyUI/models/...`) | Source |
@@ -203,21 +216,33 @@ python -m pip install -r ComfyUI-1Button-AnimeOP/requirements.txt
 | **Video VAE** | `minimax_h3_video_vae_int8_convrot.safetensors` | `models/vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 | **Audio VAE** | `minimax_h3_audio_vae_fp32.safetensors` | `models/vae/` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) |
 
+> The YuE2 models are auto-downloaded to `models/yue2/` on the first run (about 7.3GB in total), so the first run takes longer.
+
 ---
 
 ### Usage
 
-1. Drag and drop **`workflows/anime_op_1min_ref2va.json`** into ComfyUI.
+1. Drag and drop **`workflows/anime_op_1min_ref2va.json`** into ComfyUI (it is also listed under `ComfyUI-1Button-AnimeOP` in ComfyUI's Templates browser).
 2. Review or customize the **1. Inputs / 入力** group on the left:
    - **1. Character Image:** Defaults to `example_character.webp` (auto-staged from `assets/`). Replace with any 2D anime character image.
    - **2. Global Seed:** Defaults to **`randomize`**. Set to **`618429`** + **`fixed`** to get a result close to the demo video (details may vary by environment).
    - **3. Lyrics:** 3-section structure (`[Verse]` 2 lines + `[Chorus]` 2 lines + `[Outro]` 1 line) fits cleanly inside 50–60 seconds.
-   - **4. Music Style:** English style tags (genre, vocal, BPM, instrumentation).
-3. Click **Queue Prompt**. The finished MP4 is saved to `ComfyUI/output/AnimeOP/`.
+   - **4. Music Style:** English style tags (genre, vocal, BPM, instrumentation). BPM and major/minor key are hints, not guarantees (e.g. `160 BPM, major key` once produced 85 BPM in a minor key).
+3. Click **Queue Prompt** (**Run** in the newer UI). The finished MP4 is saved to `ComfyUI/output/AnimeOP/`.
 
 ### Customizing Themes, Locations & Actions (`gacha_presets.md`)
 
 Edit **`gacha_presets.md`** in any text editor to add or modify `- ` bullet items. Changes are hot-reloaded on the next **Queue Prompt** without restarting ComfyUI.
+
+### Bundled Workflows & Custom Nodes
+
+- **Workflows (`workflows/`):**
+  - `anime_op_1min_ref2va.json` — 1-button workflow for the UI (native Subgraph version)
+  - `anime_op_1min_ref2va.api.json` — full workflow in API format
+  - `01_yue2_music_only.api.json` — YuE2 music generation only (for testing)
+  - `02_video_only_12scenes.api.json` — generates only the 12 video scenes from an existing music file (for tuning)
+- **Custom nodes (`__init__.py`):**
+  - `AnimeOP_GlobalSeed` / `AnimeOP_PromptGacha` / `AnimeOP_SeedSplit` / `AnimeOP_TrimYuE2Score` / `AnimeOP_PurgeMemory` / `AnimeOP_StageConditioningGate` / `AnimeOP_SaveSceneClip` / `AnimeOP_JoinSceneClips` / `AnimeOP_LoadAudioPath`
 
 ### License
 
